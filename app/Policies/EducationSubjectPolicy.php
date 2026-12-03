@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\EducationSubject;
-use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class EducationSubjectPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_education::subject');
+        return $authUser->can('ViewAny:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, EducationSubject $educationSubject): bool
+    public function view(AuthUser $authUser, EducationSubject $educationSubject): bool
     {
-        return $user->can('view_education::subject');
+        return $authUser->can('View:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_education::subject');
+        return $authUser->can('Create:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, EducationSubject $educationSubject): bool
+    public function update(AuthUser $authUser, EducationSubject $educationSubject): bool
     {
-        return $user->can('update_education::subject');
+        return $authUser->can('Update:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, EducationSubject $educationSubject): bool
+    public function delete(AuthUser $authUser, EducationSubject $educationSubject): bool
     {
-        return $user->can('delete_education::subject');
+        return $authUser->can('Delete:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_education::subject');
+        return $authUser->can('DeleteAny:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, EducationSubject $educationSubject): bool
+    public function restore(AuthUser $authUser, EducationSubject $educationSubject): bool
     {
-        return $user->can('force_delete_education::subject');
+        return $authUser->can('Restore:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, EducationSubject $educationSubject): bool
     {
-        return $user->can('force_delete_any_education::subject');
+        return $authUser->can('ForceDelete:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, EducationSubject $educationSubject): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_education::subject');
+        return $authUser->can('ForceDeleteAny:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_education::subject');
+        return $authUser->can('RestoreAny:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, EducationSubject $educationSubject): bool
+    public function replicate(AuthUser $authUser, EducationSubject $educationSubject): bool
     {
-        return $user->can('replicate_education::subject');
+        return $authUser->can('Replicate:EducationSubject');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_education::subject');
+        return $authUser->can('Reorder:EducationSubject');
     }
+
 }

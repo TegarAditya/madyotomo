@@ -10,7 +10,7 @@ if (! function_exists('formatReam')) {
      * and calculates the remaining sheets. It returns an HTML string with the formatted result.
      *
      * @param  int  $totalQuantity  The total quantity of sheets (1/2 Plano).
-     * @return \Illuminate\Support\HtmlString The formatted HTML string displaying reams and remaining sheets.
+     * @return HtmlString The formatted HTML string displaying reams and remaining sheets.
      */
     function formatReam($totalQuantity)
     {
@@ -35,7 +35,7 @@ if (! function_exists('formatNumber')) {
      * with the formatted result.
      *
      * @param  float  $number  The number to format.
-     * @return \Illuminate\Support\HtmlString The formatted HTML string displaying the currency format.
+     * @return HtmlString The formatted HTML string displaying the currency format.
      */
     function formatNumber($number)
     {
