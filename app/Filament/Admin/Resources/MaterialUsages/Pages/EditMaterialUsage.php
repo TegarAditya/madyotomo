@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Filament\Admin\Resources\MaterialUsageResource\Pages;
+namespace App\Filament\Admin\Resources\MaterialUsages\Pages;
 
-use App\Filament\Admin\Resources\MaterialUsageResource;
+use Filament\Actions\ViewAction;
+use Filament\Actions\DeleteAction;
+use App\Filament\Admin\Resources\MaterialUsages\MaterialUsageResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,8 +15,8 @@ class EditMaterialUsage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\ViewAction::make(),
-            Actions\DeleteAction::make(),
+            ViewAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

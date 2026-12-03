@@ -1,17 +1,28 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\Invoices;
 
-use App\Filament\Admin\Resources\InvoiceResource\Pages;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\BulkAction;
+use ZipArchive;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Admin\Resources\Invoices\Pages\ManageInvoices;
+use App\Filament\Admin\Resources\Orders\OrderResource;
 use App\Models\Invoice;
 use App\Models\Order;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Set;
 use Filament\Resources\Resource;
-use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,41 +31,41 @@ class InvoiceResource extends Resource
 {
     protected static ?string $model = Invoice::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-printer';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-printer';
 
-    protected static ?string $navigationGroup = 'Master Order';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Order';
 
     protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'Invoice';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('order_id')
+        return $schema
+            ->components([
+                Select::make('order_id')
                     ->label('SPK Order')
                     ->options(fn () => Order::query()->get()->pluck('proof_number', 'id')->toArray())
                     ->disableOptionWhen(fn (string $value) => Order::find($value)->hasInvoice())
                     ->searchable(['name', 'proof_number', 'document_number'])
                     ->columnSpanFull()
                     ->required(),
-                Forms\Components\TextInput::make('document_number')
+                TextInput::make('document_number')
                     ->label('Nomor Invoice')
                     ->hiddenOn(['create'])
                     ->columnSpanFull(),
-                Forms\Components\Hidden::make('document_number')
+                Hidden::make('document_number')
                     ->hiddenOn(['update']),
-                Forms\Components\DatePicker::make('entry_date')
+                DatePicker::make('entry_date')
                     ->label('Tanggal Input')
                     ->default(Carbon::now()->format('Y-m-d'))
                     ->required(),
-                Forms\Components\DatePicker::make('due_date')
+                DatePicker::make('due_date')
                     ->label('Tanggal Jatuh Tempo')
                     ->default(now()->addDays(7)->format('Y-m-d'))
                     ->hiddenOn(['create'])
                     ->required(),
-                Forms\Components\TextInput::make('price')
+                TextInput::make('price')
                     ->label('Harga')
                     ->required()
                     ->suffix('/druk')
@@ -67,46 +78,46 @@ class InvoiceResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('order.proof_number')
+                TextColumn::make('order.proof_number')
                     ->label('SPK Order')
                     ->tooltip(fn (Invoice $invoice) => $invoice->order->name)
                     ->sortable(),
-                Tables\Columns\TextColumn::make('document_number')
+                TextColumn::make('document_number')
                     ->label('Nomor Invoice')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('entry_date')
+                TextColumn::make('entry_date')
                     ->label('Tanggal Masuk')
                     ->date()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('due_date')
+                TextColumn::make('due_date')
                     ->label('Jatuh Tempo')
                     ->date()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('price')
+                TextColumn::make('price')
                     ->label('Harga/Druk')
                     ->money('IDR', locale: 'id-ID')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('total')
+                TextColumn::make('total')
                     ->label('Jumlah')
                     ->numeric(decimalSeparator: ',', thousandsSeparator: '.')
                     ->default(fn (Invoice $record) => $record->order->order_products->sum('quantity'))
                     ->sortable(),
-                Tables\Columns\TextColumn::make('total_price')
+                TextColumn::make('total_price')
                     ->label('Total Harga')
                     ->money('IDR', locale: 'id-ID')
                     ->default(fn (Invoice $record) => $record->price * $record->order->order_products->sum('quantity'))
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -114,34 +125,34 @@ class InvoiceResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\Action::make('pdf')
+            ->recordActions([
+                Action::make('pdf')
                     ->label('Download')
                     ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->authorize(true)
                     ->action(fn (Invoice $record) => (new static)->downloadInvoice($record)),
-                Tables\Actions\Action::make('open')
+                Action::make('open')
                     ->label('Open Order')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (Invoice $record): string => OrderResource::getUrl('edit', ['record' => $record->order->id]).'?activeRelationManager=3'),
-                Tables\Actions\ActionGroup::make([
-                    Tables\Actions\EditAction::make(),
-                    Tables\Actions\DeleteAction::make(),
+                    ->url(fn (Invoice $record): string => OrderResource::getUrl('edit', ['record' => $record->order->id]).'?relation=3'),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
                 ]),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('download')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('download')
                         ->label('Download')
                         ->icon('heroicon-o-arrow-down-tray')
                         ->color('success')
                         ->action(function (Collection $records) {
-                            $zip = new \ZipArchive;
+                            $zip = new ZipArchive;
                             $zipFileName = 'invoices.zip';
                             $zipPath = storage_path($zipFileName);
 
-                            if ($zip->open($zipPath, \ZipArchive::CREATE) === true) {
+                            if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
                                 $records->each(function (Invoice $record) use ($zip) {
                                     // Generate PDF content
                                     $pdfContent = (new static)->generatePdfContent($record);
@@ -154,7 +165,7 @@ class InvoiceResource extends Resource
                                 return response()->download($zipPath)->deleteFileAfterSend(true);
                             }
                         }),
-                    Tables\Actions\DeleteBulkAction::make(),
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('id', 'desc');
@@ -163,7 +174,7 @@ class InvoiceResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManageInvoices::route('/'),
+            'index' => ManageInvoices::route('/'),
         ];
     }
 

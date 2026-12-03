@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\CurriculumResource\Pages;
+namespace App\Filament\Admin\Resources\Curricula\Pages;
 
-use App\Filament\Admin\Resources\CurriculumResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\Curricula\CurriculumResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManageCurricula extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

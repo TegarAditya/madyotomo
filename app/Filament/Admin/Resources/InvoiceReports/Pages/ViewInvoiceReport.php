@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Filament\Admin\Resources\InvoiceReportResource\Pages;
+namespace App\Filament\Admin\Resources\InvoiceReports\Pages;
 
-use App\Filament\Admin\Resources\InvoiceReportResource;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use App\Filament\Admin\Resources\InvoiceReports\InvoiceReportResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -13,10 +15,10 @@ class ViewInvoiceReport extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('Export')
+            Action::make('Export')
                 ->color('info')
                 ->action(fn ($record) => $record->getInvoiceReportDocument($record->start_date, $record->end_date)),
-            Actions\EditAction::make(),
+            EditAction::make(),
         ];
     }
 }

@@ -1,15 +1,33 @@
 <?php
 
-namespace App\Filament\Admin\Resources\OrderResource\RelationManagers;
+namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
-use App\Filament\Operator\Resources\SpkResource;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Repeater;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use App\Filament\Operator\Resources\Spks\SpkResource;
 use App\Models\Order;
 use App\Models\OrderProduct;
 use App\Models\Spk;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -24,11 +42,11 @@ class SpksRelationManager extends RelationManager
 
     protected static ?string $title = 'SPK';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Placeholder::make('document_number_ph')
+        return $schema
+            ->components([
+                Placeholder::make('document_number_ph')
                     ->label('Nomor SPK')
                     ->visibleOn(['create'])
                     ->content(function (callable $set, $get) {
@@ -58,51 +76,51 @@ class SpksRelationManager extends RelationManager
 
                         return "{$nomor}/MT/SPK/{$romanMonth}/{$year}";
                     }),
-                Forms\Components\Hidden::make('document_number')
+                Hidden::make('document_number')
                     ->visibleOn(['create']),
-                Forms\Components\TextInput::make('document_number')
+                TextInput::make('document_number')
                     ->visibleOn(['edit']),
-                Forms\Components\Placeholder::make('report_number_ph')
+                Placeholder::make('report_number_ph')
                     ->label('Nomor Laporan')
                     ->content(function ($get) {
                         return $get('report_number');
                     }),
-                Forms\Components\Hidden::make('report_number'),
-                Forms\Components\DatePicker::make('entry_date')
+                Hidden::make('report_number'),
+                DatePicker::make('entry_date')
                     ->live()
                     ->default((new DateTime)->format('Y-m-d'))
                     ->required(),
-                Forms\Components\DatePicker::make('deadline_date')
+                DatePicker::make('deadline_date')
                     ->required(),
-                Forms\Components\TextInput::make('paper_config')
+                TextInput::make('paper_config')
                     ->required()
                     ->default($this->getOwnerRecord()->paper_config)
                     ->maxLength(255),
-                Forms\Components\TextInput::make('configuration')
+                TextInput::make('configuration')
                     ->label('Color config')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\Select::make('print_type')
+                Select::make('print_type')
                     ->options([
                         'cetak' => 'Cetak',
                         'cetak potong' => 'Cetak & Potong',
                     ])
                     ->required(),
-                Forms\Components\TextInput::make('spare')
+                TextInput::make('spare')
                     ->required()
                     ->integer()
                     ->default(0),
-                Forms\Components\RichEditor::make('note')
+                RichEditor::make('note')
                     ->required()
                     ->default('-')
                     ->columnSpanFull(),
-                Forms\Components\Repeater::make('spkProducts')
+                Repeater::make('spkProducts')
                     ->relationship('spkProducts')
                     ->addActionLabel('Tambah Produk')
                     ->columns(3)
                     ->columnSpanFull()
                     ->schema([
-                        Forms\Components\Select::make('order_products')
+                        Select::make('order_products')
                             ->multiple()
                             ->options(
                                 Order::find($this->getOwnerRecord()->id)
@@ -119,7 +137,7 @@ class SpksRelationManager extends RelationManager
                             ->live()
                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                             ->required(),
-                        Forms\Components\Placeholder::make('quantity_ph')
+                        Placeholder::make('quantity_ph')
                             ->label('Jumlah InSheet')
                             ->content(function ($get, $set) {
                                 if ($get('order_products') !== null) {
@@ -169,44 +187,44 @@ class SpksRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('document_number')
             ->columns([
-                Tables\Columns\TextColumn::make('number')
+                TextColumn::make('number')
                     ->label('No.')
                     ->default(fn (stdClass $rowLoop) => $rowLoop->index + 1),
-                Tables\Columns\TextColumn::make('document_number')
+                TextColumn::make('document_number')
                     ->label('Nomor SPK')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('report_number')
+                TextColumn::make('report_number')
                     ->label('Nomor Laporan')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('entry_date')
+                TextColumn::make('entry_date')
                     ->label('Tanggal Masuk')
                     ->date('l, d F Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('deadline_date')
+                TextColumn::make('deadline_date')
                     ->label('Tanggal Deadline')
                     ->date('l, d F Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Tanggal Dibuat')
                     ->date('l, d F Y H:i:s', 'Asia/Jakarta')
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\Action::make('open')
+            ->recordActions([
+                Action::make('open')
                     ->label('Laporan')
                     ->icon('heroicon-o-document-text')
                     ->color('info')
                     ->url(fn (Spk $record): string => SpkResource::getUrl('report', ['record' => $record], panel: 'operator')),
-                Tables\Actions\Action::make('pdf')
+                Action::make('pdf')
                     ->label('Download')
                     ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
@@ -218,16 +236,16 @@ class SpksRelationManager extends RelationManager
                             )->stream();
                         }, str_replace('/', '_', $record->document_number).'.pdf');
                     }),
-                Tables\Actions\RestoreAction::make(),
-                Tables\Actions\ActionGroup::make([
-                    Tables\Actions\EditAction::make(),
-                    Tables\Actions\DeleteAction::make(),
+                RestoreAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
                 ]),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -236,7 +254,7 @@ class SpksRelationManager extends RelationManager
 
     public function isReadOnly(): bool
     {
-        if (Auth::user()->can('create_order')) {
+        if (Auth::user()->can('Create:Order')) {
             return false;
         }
 

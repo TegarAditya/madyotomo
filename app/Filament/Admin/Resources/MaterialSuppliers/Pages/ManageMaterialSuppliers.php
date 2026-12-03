@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\MaterialSupplierResource\Pages;
+namespace App\Filament\Admin\Resources\MaterialSuppliers\Pages;
 
-use App\Filament\Admin\Resources\MaterialSupplierResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\MaterialSuppliers\MaterialSupplierResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManageMaterialSuppliers extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

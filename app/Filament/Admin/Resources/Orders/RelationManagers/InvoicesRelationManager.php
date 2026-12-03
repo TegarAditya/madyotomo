@@ -1,12 +1,24 @@
 <?php
 
-namespace App\Filament\Admin\Resources\OrderResource\RelationManagers;
+namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use DateTime;
 use App\Models\Invoice;
 use App\Models\OrderProduct;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\RawJs;
 use Filament\Tables;
@@ -20,11 +32,11 @@ class InvoicesRelationManager extends RelationManager
 
     protected static ?string $title = 'Invoice';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Placeholder::make('document_number_ph')
+        return $schema
+            ->components([
+                Placeholder::make('document_number_ph')
                     ->label('Nomor Invoice')
                     ->content(function (callable $set, $get) {
                         $document_number = $this->getInvoiceNumber($get('entry_date'));
@@ -33,18 +45,18 @@ class InvoicesRelationManager extends RelationManager
 
                         return $document_number;
                     }),
-                Forms\Components\Hidden::make('document_number'),
-                Forms\Components\TextInput::make('price')
+                Hidden::make('document_number'),
+                TextInput::make('price')
                     ->label('Harga/Druk')
                     ->required()
                     ->mask(RawJs::make('$money($input)'))
                     ->prefix('Rp')
                     ->stripCharacters(',')
                     ->numeric(),
-                Forms\Components\DatePicker::make('entry_date')
+                DatePicker::make('entry_date')
                     ->required()
                     ->default(now()->format('Y-m-d')),
-                Forms\Components\DatePicker::make('due_date')
+                DatePicker::make('due_date')
                     ->required()
                     ->default(now()->addDays(7)->format('Y-m-d')),
             ]);
@@ -55,34 +67,34 @@ class InvoicesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('document_number')
             ->columns([
-                Tables\Columns\TextColumn::make('document_number'),
+                TextColumn::make('document_number'),
             ])
             ->filters([
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\Action::make('pdf')
+            ->recordActions([
+                Action::make('pdf')
                     ->label('Download')
                     ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->authorize(true)
                     ->action(fn (Invoice $record) => $this->downloadInvoice($record)),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
 
     public function isReadOnly(): bool
     {
-        if (Auth::user()->can('create_order')) {
+        if (Auth::user()->can('Create:Order')) {
             return false;
         }
 
@@ -94,8 +106,8 @@ class InvoicesRelationManager extends RelationManager
         $document_number = $this->getOwnerRecord()->document_number;
         $used_number = strstr($document_number, '/', true);
         $customer = $this->getOwnerRecord()->customer->code;
-        $month = (new \DateTime('@'.strtotime($entryDate)))->format('m');
-        $year = (new \DateTime('@'.strtotime($entryDate)))->format('Y');
+        $month = (new DateTime('@'.strtotime($entryDate)))->format('m');
+        $year = (new DateTime('@'.strtotime($entryDate)))->format('Y');
         $romanNumerals = [
             '01' => 'I',
             '02' => 'II',

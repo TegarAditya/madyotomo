@@ -2,16 +2,19 @@
 
 namespace App\Filament\Admin\Pages;
 
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use App\Models\Machine;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use App\Models\OrderProduct;
 use App\Models\ProductReport;
 use Auth;
 use Carbon\Carbon;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
 use Filament\Pages\Page;
 use Filament\Support\Enums\FontWeight;
-use Filament\Tables;
 use Filament\Tables\Columns\Summarizers\Summarizer;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -19,38 +22,37 @@ use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
-class ReportSummary extends Page implements HasForms, HasTable
+class ReportSummary extends Page implements HasTable
 {
-    use InteractsWithForms;
     use InteractsWithTable;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Master Produksi';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Produksi';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $title = 'Rekap Produksi';
 
-    protected static string $view = 'filament.admin.pages.report-summary';
+    protected string $view = 'filament.admin.pages.report-summary';
 
     public function table(Table $table): Table
     {
         return $table
             ->query(ProductReport::query()->whereHas('spk'))
             ->columns([
-                Tables\Columns\TextColumn::make('spk.order.proof_number')
+                TextColumn::make('spk.order.proof_number')
                     ->label('No. SPK')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('spk.order.name')
+                TextColumn::make('spk.order.name')
                     ->sortable()
                     ->label('Order'),
-                Tables\Columns\TextColumn::make('products')
+                TextColumn::make('products')
                     ->label('Produk')
                     ->weight(FontWeight::SemiBold)
                     ->default(fn($record) => new HtmlString($this->getProductsName($record))),
-                Tables\Columns\TextColumn::make('success_count')
+                TextColumn::make('success_count')
                     ->label('Hasil Baik')
                     ->weight(FontWeight::Bold)
                     ->formatStateUsing(fn($record) => new HtmlString($this->getResult($record)))
@@ -61,25 +63,25 @@ class ReportSummary extends Page implements HasForms, HasTable
                             ->formatStateUsing(fn($state) => formatNumber($state)),
                     ])
                     ->sortable(),
-                Tables\Columns\TextColumn::make('duration')
+                TextColumn::make('duration')
                     ->label('Durasi Produksi')
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->color(fn($record) => $record->status ? 'success' : 'info')
                     ->formatStateUsing(fn($record) => $record->status ? 'Selesai' : 'Belum Selesai')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('machine.name')
+                TextColumn::make('machine.name')
                     ->label('Mesin')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('date')
+                TextColumn::make('date')
                     ->label('Tanggal Produksi')
                     ->sortable()
                     ->date(),
             ])
             ->filters([
-                Tables\Filters\Filter::make('date')
+                Filter::make('date')
                     ->label('Tanggal Produksi')
                     ->form([
                         DatePicker::make('date')
@@ -100,36 +102,36 @@ class ReportSummary extends Page implements HasForms, HasTable
 
                         return 'Diproduksi pada ' . Carbon::parse($data['date'])->toFormattedDateString();
                     }),
-                Tables\Filters\SelectFilter::make('machine_id')
+                SelectFilter::make('machine_id')
                     ->label('Mesin')
-                    ->options(fn() => \App\Models\Machine::pluck('name', 'id')->toArray()),
-                Tables\Filters\SelectFilter::make('status')
+                    ->options(fn() => Machine::pluck('name', 'id')->toArray()),
+                SelectFilter::make('status')
                     ->label('Status')
                     ->options([
                         1 => 'Selesai',
                         0 => 'Belum Selesai',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\Action::make('Lihat Order')
+            ->recordActions([
+                Action::make('Lihat Order')
                     ->button()
                     ->icon('heroicon-o-eye')
                     ->color('info')
                     ->visible(fn() => Auth::user()->hasRole('super_admin'))
                     ->url(fn($record) => route('filament.admin.resources.orders.view', ['record' => $record->spk->order])),
-                Tables\Actions\Action::make('Lihat Laporan')
+                Action::make('Lihat Laporan')
                     ->button()
                     ->icon('heroicon-o-document-text')
                     ->color('info')
                     ->url(fn($record) => route('filament.operator.resources.spks.report', ['record' => $record->spk])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkAction::make('Tandai Selesai')
+            ->toolbarActions([
+                BulkAction::make('Tandai Selesai')
                     ->button()
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->action(fn(Collection $records) => $records->each->update(['status' => true])),
-                Tables\Actions\BulkAction::make('Tandai Belum Selesai')
+                BulkAction::make('Tandai Belum Selesai')
                     ->button()
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')

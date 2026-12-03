@@ -1,34 +1,34 @@
 <?php
 
-namespace App\Filament\Operator\Resources\SpkResource\Pages;
+namespace App\Filament\Operator\Resources\Spks\Pages;
 
-use App\Filament\Operator\Resources\SpkResource;
+use Filament\Support\Enums\Width;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TimePicker;
+use Filament\Forms\Components\TextInput;
+use App\Filament\Operator\Resources\Spks\SpkResource;
 use App\Models\Machine;
 use App\Models\OrderProduct;
 use App\Models\Spk;
 use App\Models\SpkProduct;
 use Carbon\Carbon;
 use Filament\Actions\Action;
-use Filament\Forms;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
-use Filament\Infolists;
-use Filament\Infolists\Concerns\InteractsWithInfolists;
-use Filament\Infolists\Contracts\HasInfolists;
-use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
-use Filament\Support\Enums\MaxWidth;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
 
-class FillReport extends Page implements HasForms, HasInfolists
+class FillReport extends Page
 {
-    use InteractsWithForms, InteractsWithInfolists, InteractsWithRecord;
+    use InteractsWithRecord;
 
     public function mount(int|string $record): void
     {
@@ -52,78 +52,79 @@ class FillReport extends Page implements HasForms, HasInfolists
                 ->modalCancelAction(false)
                 ->modalHeading()
                 ->stickyModalHeader()
-                ->modalWidth(MaxWidth::FiveExtraLarge)
-                ->infolist(fn (Spk $record) => SpkResource::generateInfolist($record)),
+                ->modalWidth(Width::FiveExtraLarge)
+                ->schema(fn (Spk $record) => SpkResource::generateInfolist($record)),
             Action::make('Ringkasan')
                 ->button()
                 ->icon('heroicon-o-information-circle')
                 ->modalSubmitAction(false)
                 ->modalCancelAction(false)
                 ->stickyModalHeader()
-                ->modalWidth(MaxWidth::FiveExtraLarge)
-                ->infolist(fn (Spk $record) => $this->generateSummaryInfolist($record)),
+                ->modalWidth(Width::FiveExtraLarge)
+                ->schema(fn (Spk $record) => $this->generateSummaryInfolist($record)),
             Action::make('view')
                 ->label('Lihat SPK')
-                ->visible(fn () => Auth::user()->can('view_order'))
+                ->visible(fn () => Auth::user()->can('View:Order'))
                 ->url(route('filament.admin.resources.orders.view', ['record' => $this->record->order->id])),
         ];
     }
 
     protected static string $resource = SpkResource::class;
 
-    protected static string $view = 'filament.operator.resources.spk-resource.pages.fill-report';
+    protected string $view = 'filament.operator.resources.spk-resource.pages.fill-report';
 
     public ?array $data = [];
 
-    public function reportInfolist(Infolist $infolist): Infolist
+    public function reportInfolist(Schema $schema): Schema
     {
-        return $infolist
+        return $schema
             ->record($this->record)
-            ->schema([
-                Infolists\Components\Section::make('Informasi SPK')
+            ->components([
+                Section::make('Informasi SPK')
+                    ->columnSpanFull()
                     ->columns(['md' => 2])
                     ->schema([
-                        Infolists\Components\TextEntry::make('order.name')
+                        TextEntry::make('order.name')
                             ->label('Order')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->order->name ?? '-'),
-                        Infolists\Components\TextEntry::make('order.customer')
+                        TextEntry::make('order.customer')
                             ->label('Pelanggan')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->order->customer->name ?? '-'),
-                        Infolists\Components\TextEntry::make('document_number')
+                        TextEntry::make('document_number')
                             ->label('Nomor Order')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->order->document_number ?? '-'),
-                        Infolists\Components\TextEntry::make('document_number')
+                        TextEntry::make('document_number')
                             ->label('Nomor Laporan')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->document_number ?? '-'),
-                        Infolists\Components\TextEntry::make('entry_date')
+                        TextEntry::make('entry_date')
                             ->label('Tanggal Masuk')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => Carbon::parse($record->entry_date)->translatedFormat('l, j F Y')),
-                        Infolists\Components\TextEntry::make('deadline_date')
+                        TextEntry::make('deadline_date')
                             ->label('Tanggal Deadline')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => Carbon::parse($record->deadline_date)->translatedFormat('l, j F Y')),
-                        Infolists\Components\TextEntry::make('paper_config')
+                        TextEntry::make('paper_config')
                             ->label('Konfigurasi Kertas')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->paper_config ?? '-'),
-                        Infolists\Components\TextEntry::make('configuration')
+                        TextEntry::make('configuration')
                             ->label('Konfigurasi Warna')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->configuration ?? '-'),
-                        Infolists\Components\TextEntry::make('print_type')
+                        TextEntry::make('print_type')
                             ->label('Jenis Cetak')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->print_type ?? '-'),
-                        Infolists\Components\TextEntry::make('spare')
+                        TextEntry::make('spare')
                             ->label('Spare')
                             ->inlineLabel()
                             ->formatStateUsing(fn ($record) => $record->spare ?? '-'),
-                        Infolists\Components\TextEntry::make('note')
+                        TextEntry::make('note')
                             ->columnSpanFull()
                             ->label('Catatan')
                             ->html()
@@ -132,14 +133,15 @@ class FillReport extends Page implements HasForms, HasInfolists
             ]);
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->model($this->record)
-            ->schema([
-                Forms\Components\Section::make('Input Laporan')
+            ->components([
+                Section::make('Input Laporan')
+                    ->columnSpanFull()
                     ->schema([
-                        Forms\Components\Repeater::make('productReports')
+                        Repeater::make('productReports')
                             ->relationship()
                             ->itemLabel(function ($state) {
                                 if ($state['spk_order_product_id']) {
@@ -155,7 +157,7 @@ class FillReport extends Page implements HasForms, HasInfolists
                             ->addActionLabel('Tambah Laporan')
                             ->defaultItems(1)
                             ->schema([
-                                Forms\Components\Select::make('spk_order_product_id')
+                                Select::make('spk_order_product_id')
                                     ->label('Produk')
                                     ->columnSpan([
                                         'sm' => 1,
@@ -187,7 +189,7 @@ class FillReport extends Page implements HasForms, HasInfolists
                                     )
                                     ->live()
                                     ->required(),
-                                Forms\Components\Select::make('machine_id')
+                                Select::make('machine_id')
                                     ->label('Mesin')
                                     ->columnSpan([
                                         'sm' => 1,
@@ -195,7 +197,7 @@ class FillReport extends Page implements HasForms, HasInfolists
                                     ])
                                     ->options(Machine::all()->pluck('name', 'id')->toArray())
                                     ->required(),
-                                Forms\Components\DatePicker::make('date')
+                                DatePicker::make('date')
                                     ->columnSpan([
                                         'sm' => 1,
                                         'md' => 2,
@@ -203,13 +205,13 @@ class FillReport extends Page implements HasForms, HasInfolists
                                     ->label('Tanggal')
                                     ->suffixIcon('heroicon-o-calendar')
                                     ->required(),
-                                Forms\Components\TimePicker::make('start_time')
+                                TimePicker::make('start_time')
                                     ->label('Jam Mulai')
                                     ->seconds(false)
                                     ->live()
                                     ->suffixIcon('heroicon-o-clock')
                                     ->required(),
-                                Forms\Components\TimePicker::make('end_time')
+                                TimePicker::make('end_time')
                                     ->label('Jam Selesai')
                                     ->seconds(false)
                                     ->afterOrEqual('start_time')
@@ -219,18 +221,18 @@ class FillReport extends Page implements HasForms, HasInfolists
                                     ->disabled(fn ($get) => $get('start_time') === null)
                                     ->suffixIcon('heroicon-o-clock')
                                     ->required(),
-                                Forms\Components\TextInput::make('success_count')
+                                TextInput::make('success_count')
                                     ->label('Jumlah Sukses')
                                     ->numeric()
                                     ->suffixIcon('heroicon-o-check')
                                     ->required(),
-                                Forms\Components\TextInput::make('error_count')
+                                TextInput::make('error_count')
                                     ->label('Jumlah Gagal')
                                     ->numeric()
                                     ->default(0)
                                     ->suffixIcon('heroicon-o-x-mark')
                                     ->required(),
-                                Forms\Components\Select::make('status')
+                                Select::make('status')
                                     ->label('Sudah Selesai?')
                                     ->options([
                                         0 => 'Belum Selesai',
@@ -250,7 +252,7 @@ class FillReport extends Page implements HasForms, HasInfolists
     protected function getFormActions(): array
     {
         return [
-            Forms\Components\Actions\Action::make('save')
+            Action::make('save')
                 ->label(__('filament-panels::resources/pages/edit-record.form.actions.save.label'))
                 ->submit('save'),
         ];
@@ -279,7 +281,7 @@ class FillReport extends Page implements HasForms, HasInfolists
 
             $productNameHtml = new HtmlString('<span class="font-thin">'.$productName.'</span>');
 
-            $infolist[] = Infolists\Components\TextEntry::make('id')
+            $infolist[] = TextEntry::make('id')
                 ->label(fn () => $productNameHtml)
                 ->inlineLabel()
                 ->columnSpanFull()

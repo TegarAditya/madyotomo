@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Filament\Operator\Resources\SpkResource\Pages;
+namespace App\Filament\Operator\Resources\Spks\Pages;
 
-use App\Filament\Operator\Resources\SpkResource;
+use Filament\Actions\CreateAction;
+use Filament\Schemas\Components\Tabs\Tab;
+use App\Filament\Operator\Resources\Spks\SpkResource;
 use App\Models\Semester;
 use Filament\Actions;
-use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
 
 class ListSpks extends ListRecords
@@ -15,7 +16,7 @@ class ListSpks extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 

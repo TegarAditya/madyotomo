@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\ProductResource\Pages;
+namespace App\Filament\Admin\Resources\Products\Pages;
 
-use App\Filament\Admin\Resources\ProductResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\Products\ProductResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,9 +14,9 @@ class ManageProducts extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
+            CreateAction::make()
                 ->createAnother()
-                ->mutateFormDataUsing(function (array $data): array {
+                ->mutateDataUsing(function (array $data): array {
                     session()->put('product_form', [
                         'semester_id' => $data['semester_id'] ?? null,
                         'curriculum_id' => $data['curriculum_id'] ?? null,

@@ -1,14 +1,33 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\MaterialPurchases;
 
-use App\Filament\Admin\Resources\MaterialPurchaseResource\Pages;
-use App\Filament\Admin\Resources\MaterialPurchaseResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\RichEditor;
+use App\Models\MaterialPurchaseItem;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Admin\Resources\MaterialPurchases\RelationManagers\ItemsRelationManager;
+use App\Filament\Admin\Resources\MaterialPurchases\Pages\ListMaterialPurchases;
+use App\Filament\Admin\Resources\MaterialPurchases\Pages\CreateMaterialPurchase;
+use App\Filament\Admin\Resources\MaterialPurchases\Pages\ViewMaterialPurchase;
+use App\Filament\Admin\Resources\MaterialPurchases\Pages\EditMaterialPurchase;
 use App\Models\MaterialPurchase;
 use Filament\Forms;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -19,42 +38,43 @@ class MaterialPurchaseResource extends Resource
 {
     protected static ?string $model = MaterialPurchase::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-banknotes';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-banknotes';
 
-    protected static ?string $navigationGroup = 'Master Bahan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Bahan';
 
     protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'Pembelian Bahan';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('purhase_tabs')
+        return $schema
+            ->components([
+                Tabs::make('purhase_tabs')
                     ->columnSpanFull()
                     ->tabs([
-                        Forms\Components\Tabs\Tab::make('Informasi Pembelian')
+                        Tab::make('Informasi Pembelian')
                             ->schema([
                                 // Writable fields
-                                Forms\Components\Fieldset::make()
+                                Fieldset::make()
+                                    ->columnSpanFull()
                                     ->label('Data Pembelian')
                                     ->hiddenOn('view')
                                     ->schema([
-                                        Forms\Components\Select::make('material_supplier_id')
+                                        Select::make('material_supplier_id')
                                             ->label('Supplier')
                                             ->relationship('materialSupplier', 'name')
                                             ->required(),
-                                        Forms\Components\TextInput::make('proof_number')
+                                        TextInput::make('proof_number')
                                             ->label('Nomor Faktur')
                                             ->required()
                                             ->maxLength(255),
-                                        Forms\Components\DatePicker::make('purchase_date')
+                                        DatePicker::make('purchase_date')
                                             ->label('Tanggal Pembelian')
                                             ->required(),
-                                        Forms\Components\DatePicker::make('paid_off_date')
+                                        DatePicker::make('paid_off_date')
                                             ->label('Tanggal Pelunasan'),
-                                        Forms\Components\ToggleButtons::make('is_paid')
+                                        ToggleButtons::make('is_paid')
                                             ->label('Lunas?')
                                             ->inline()
                                             ->options([
@@ -67,27 +87,29 @@ class MaterialPurchaseResource extends Resource
                                     ]),
 
                                 // Read-only fields
-                                Forms\Components\Fieldset::make()
+                                Fieldset::make()
+                                    ->columnSpanFull()
                                     ->label('Data Pembelian')
                                     ->schema([
-                                        Forms\Components\Placeholder::make('material_supplier_id')
+                                        Placeholder::make('material_supplier_id')
                                             ->label('Supplier')
                                             ->content(fn (MaterialPurchase $record) => $record->materialSupplier->name),
-                                        Forms\Components\Placeholder::make('proof_number')
+                                        Placeholder::make('proof_number')
                                             ->label('Nomor Faktur')
                                             ->content(fn (MaterialPurchase $record) => $record->proof_number),
-                                        Forms\Components\Placeholder::make('purchase_date')
+                                        Placeholder::make('purchase_date')
                                             ->label('Tanggal Pembelian')
                                             ->content(fn (MaterialPurchase $record) => $record->purchase_date),
-                                        Forms\Components\Placeholder::make('paid_off_date')
+                                        Placeholder::make('paid_off_date')
                                             ->label('Tanggal Pelunasan')
                                             ->content(fn (MaterialPurchase $record) => $record->paid_off_date ?? '-'),
                                     ])
                                     ->visibleOn('view'),
-                                Forms\Components\Fieldset::make()
+                                Fieldset::make()
+                                    ->columnSpanFull()
                                     ->label('Catatan Pelunasan')
                                     ->schema([
-                                        Forms\Components\Placeholder::make('notes_ph')
+                                        Placeholder::make('notes_ph')
                                             ->hiddenLabel()
                                             ->hidden(fn ($get) => $get('is_paid'))
                                             ->hiddenOn('view')
@@ -99,20 +121,20 @@ class MaterialPurchaseResource extends Resource
                                                 return new HtmlString($record->notes ?? '-');
                                             })
                                             ->columnSpanFull(),
-                                        Forms\Components\Placeholder::make('paid_notes')
+                                        Placeholder::make('paid_notes')
                                             ->hiddenLabel()
                                             ->visibleOn('view')
                                             ->content(function (MaterialPurchase $record) {
                                                 return new HtmlString($record->notes ?? '-');
                                             })
                                             ->columnSpanFull(),
-                                        Forms\Components\RichEditor::make('notes')
+                                        RichEditor::make('notes')
                                             ->hidden(fn ($get) => ! $get('is_paid'))
                                             ->hiddenOn('view')
                                             ->columnSpanFull(),
                                     ]),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Item Pembelian')
+                        Tab::make('Item Pembelian')
                             ->hiddenOn('view')
                             ->schema([
                                 Repeater::make('items')
@@ -121,13 +143,13 @@ class MaterialPurchaseResource extends Resource
                                         'lg' => 4,
                                     ])
                                     ->schema([
-                                        Forms\Components\Select::make('material_id')
+                                        Select::make('material_id')
                                             ->label('Bahan')
                                             ->relationship('material', 'name')
                                             ->live()
                                             ->afterStateUpdated(function ($state, $set) {
                                                 $material = $state;
-                                                $latestMaterialPurchase = \App\Models\MaterialPurchaseItem::latest()
+                                                $latestMaterialPurchase = MaterialPurchaseItem::latest()
                                                     ->whereHas('materialPurchase', function (Builder $query) use ($material) {
                                                         $query->where('material_id', $material);
                                                     })
@@ -135,17 +157,17 @@ class MaterialPurchaseResource extends Resource
                                                 $set('price', $latestMaterialPurchase ? $latestMaterialPurchase->price : 0);
                                             })
                                             ->required(),
-                                        Forms\Components\TextInput::make('quantity')
+                                        TextInput::make('quantity')
                                             ->label('Jumlah')
                                             ->required()
                                             ->numeric()
                                             ->live(),
-                                        Forms\Components\TextInput::make('price')
+                                        TextInput::make('price')
                                             ->label('Harga Satuan')
                                             ->required()
                                             ->numeric()
                                             ->live(),
-                                        Forms\Components\Placeholder::make('total')
+                                        Placeholder::make('total')
                                             ->label('Total')
                                             ->content(function (Get $get) {
                                                 $quantity = intval($get('quantity')) ?? 0;
@@ -164,32 +186,32 @@ class MaterialPurchaseResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('materialSupplier.name')
+                TextColumn::make('materialSupplier.name')
                     ->label('Supplier')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('proof_number')
+                TextColumn::make('proof_number')
                     ->label('Nomor Faktur')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('purchase_date')
+                TextColumn::make('purchase_date')
                     ->label('Tanggal Pembelian')
                     ->date()
                     ->sortable(),
-                Tables\Columns\IconColumn::make('is_paid')
+                IconColumn::make('is_paid')
                     ->label('Lunas?')
                     ->boolean(),
-                Tables\Columns\TextColumn::make('paid_off_date')
+                TextColumn::make('paid_off_date')
                     ->label('Tanggal Pelunasan')
                     ->date()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -197,13 +219,13 @@ class MaterialPurchaseResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -211,17 +233,17 @@ class MaterialPurchaseResource extends Resource
     public static function getRelations(): array
     {
         return [
-            RelationManagers\ItemsRelationManager::class,
+            ItemsRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListMaterialPurchases::route('/'),
-            'create' => Pages\CreateMaterialPurchase::route('/create'),
-            'view' => Pages\ViewMaterialPurchase::route('/{record}'),
-            'edit' => Pages\EditMaterialPurchase::route('/{record}/edit'),
+            'index' => ListMaterialPurchases::route('/'),
+            'create' => CreateMaterialPurchase::route('/create'),
+            'view' => ViewMaterialPurchase::route('/{record}'),
+            'edit' => EditMaterialPurchase::route('/{record}/edit'),
         ];
     }
 }

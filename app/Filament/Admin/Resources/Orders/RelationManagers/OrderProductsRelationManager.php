@@ -1,10 +1,16 @@
 <?php
 
-namespace App\Filament\Admin\Resources\OrderResource\RelationManagers;
+namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\Summarizers\Sum;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Models\OrderProduct;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -13,11 +19,11 @@ class OrderProductsRelationManager extends RelationManager
 {
     protected static string $relationship = 'order_products';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('product_id')
+        return $schema
+            ->components([
+                TextInput::make('product_id')
                     ->required()
                     ->maxLength(255),
             ]);
@@ -28,33 +34,33 @@ class OrderProductsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('product.educationSubject.name')
             ->columns([
-                Tables\Columns\TextColumn::make('number')
+                TextColumn::make('number')
                     ->label('No.')
                     ->rowIndex(),
-                Tables\Columns\TextColumn::make('product.code')
+                TextColumn::make('product.code')
                     ->label('Kode MMJ')
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('product.educationSubject.name')
+                TextColumn::make('product.educationSubject.name')
                     ->label('Mapel')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('product.educationClass.name')
+                TextColumn::make('product.educationClass.name')
                     ->label('Kelas'),
-                Tables\Columns\TextColumn::make('product.Curriculum.name')
+                TextColumn::make('product.Curriculum.name')
                     ->label('Kurikulum'),
-                Tables\Columns\TextColumn::make('product.Type.code')
+                TextColumn::make('product.Type.code')
                     ->label('Tipe')
                     ->tooltip(fn (OrderProduct $record) => $record->product->type->name),
-                Tables\Columns\TextColumn::make('quantity')
+                TextColumn::make('quantity')
                     ->label('Oplah')
                     ->numeric()
                     ->summarize([
-                        Tables\Columns\Summarizers\Sum::make(),
+                        Sum::make(),
                     ]),
-                Tables\Columns\TextColumn::make('result')
+                TextColumn::make('result')
                     ->label('Hasil')
                     ->numeric()
                     ->default(0),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Pending' => 'gray',
@@ -72,18 +78,18 @@ class OrderProductsRelationManager extends RelationManager
                     }),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
             ])
             ->headerActions([
                 // Tables\Actions\CreateAction::make(),
             ])
-            ->actions([
+            ->recordActions([
                 // Tables\Actions\EditAction::make(),
                 // Tables\Actions\DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

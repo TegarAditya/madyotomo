@@ -1,12 +1,26 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\MaterialUsages;
 
-use App\Filament\Admin\Resources\MaterialUsageResource\Pages;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use App\Models\Material;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Admin\Resources\MaterialUsages\Pages\ListMaterialUsages;
+use App\Filament\Admin\Resources\MaterialUsages\Pages\CreateMaterialUsage;
+use App\Filament\Admin\Resources\MaterialUsages\Pages\ViewMaterialUsage;
+use App\Filament\Admin\Resources\MaterialUsages\Pages\EditMaterialUsage;
 use App\Models\MaterialUsage;
 use Filament\Forms;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -15,30 +29,32 @@ class MaterialUsageResource extends Resource
 {
     protected static ?string $model = MaterialUsage::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-clipboard-document-list';
 
-    protected static ?string $navigationGroup = 'Master Bahan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Bahan';
 
     protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'Pemakaian Bahan';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Fieldset::make()
+        return $schema
+            ->components([
+                Fieldset::make()
+                    ->columnSpanFull()
                     ->label('Data Pemakaian')
                     ->schema([
-                        Forms\Components\DatePicker::make('usage_date')
+                        DatePicker::make('usage_date')
                             ->label('Tanggal Pemakaian')
                             ->columnSpanFull()
                             ->required(),
-                        Forms\Components\Textarea::make('notes')
+                        Textarea::make('notes')
                             ->hidden()
                             ->columnSpanFull(),
                     ]),
-                Forms\Components\Fieldset::make()
+                Fieldset::make()
+                    ->columnSpanFull()
                     ->label('Bahan yang Digunakan')
                     ->columns(1)
                     ->schema([
@@ -47,15 +63,15 @@ class MaterialUsageResource extends Resource
                             ->hiddenLabel()
                             ->columns(3)
                             ->schema([
-                                Forms\Components\Select::make('material_id')
+                                Select::make('material_id')
                                     ->label('Bahan')
                                     ->relationship('material', 'name')
                                     ->live()
                                     ->required(),
-                                Forms\Components\TextInput::make('quantity')
+                                TextInput::make('quantity')
                                     ->label('Jumlah')
                                     ->suffix(function ($get) {
-                                        $unit = \App\Models\Material::find($get('material_id'));
+                                        $unit = Material::find($get('material_id'));
                                         if (! $unit) {
                                             return '';
                                         }
@@ -64,7 +80,7 @@ class MaterialUsageResource extends Resource
                                     })
                                     ->numeric()
                                     ->required(),
-                                Forms\Components\Select::make('machine_id')
+                                Select::make('machine_id')
                                     ->label('Untuk Mesin')
                                     ->relationship('machine', 'name')
                                     ->required(),
@@ -77,18 +93,18 @@ class MaterialUsageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('usage_date')
+                TextColumn::make('usage_date')
                     ->date()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -96,13 +112,13 @@ class MaterialUsageResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -117,10 +133,10 @@ class MaterialUsageResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListMaterialUsages::route('/'),
-            'create' => Pages\CreateMaterialUsage::route('/create'),
-            'view' => Pages\ViewMaterialUsage::route('/{record}'),
-            'edit' => Pages\EditMaterialUsage::route('/{record}/edit'),
+            'index' => ListMaterialUsages::route('/'),
+            'create' => CreateMaterialUsage::route('/create'),
+            'view' => ViewMaterialUsage::route('/{record}'),
+            'edit' => EditMaterialUsage::route('/{record}/edit'),
         ];
     }
 }

@@ -1,15 +1,21 @@
 <?php
 
-namespace App\Filament\Operator\Resources;
+namespace App\Filament\Operator\Resources\Spks;
 
-use App\Filament\Operator\Resources\SpkResource\Pages;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Actions\Action;
+use Filament\Support\Enums\Width;
+use Filament\Tables\Grouping\Group;
+use Filament\Schemas\Components\Section;
+use App\Filament\Operator\Resources\Spks\Pages\ListSpks;
+use App\Filament\Operator\Resources\Spks\Pages\EditSpk;
+use App\Filament\Operator\Resources\Spks\Pages\FillReport;
 use App\Models\OrderProduct;
 use App\Models\Spk;
 use Carbon\Carbon;
-use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Support\Enums\MaxWidth;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,93 +27,93 @@ class SpkResource extends Resource
 
     protected static ?string $modelLabel = 'Laporan';
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('order.proof_number')
+                TextColumn::make('order.proof_number')
                     ->label('Nomor SPK Order')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('report_number')
+                TextColumn::make('report_number')
                     ->label('Nomor Laporan')
                     ->sortable()
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('order.name')
+                TextColumn::make('order.name')
                     ->label('Nama Order')
                     ->sortable()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('entry_date')
+                TextColumn::make('entry_date')
                     ->label('Tanggal Masuk')
                     ->date('l, j F Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('deadline_date')
+                TextColumn::make('deadline_date')
                     ->label('Tanggal Deadline')
                     ->date('l, j F Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('paper_config')
+                TextColumn::make('paper_config')
                     ->label('Konfigurasi Kertas')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('configuration')
+                TextColumn::make('configuration')
                     ->label('Konfigurasi')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('print_type')
+                TextColumn::make('print_type')
                     ->label('Jenis Cetak')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('spare')
+                TextColumn::make('spare')
                     ->label('Spare')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\Filter::make('only_has_order')
+                Filter::make('only_has_order')
                     ->label('Hanya SPK yang memiliki order')
                     ->query(fn (Builder $query) => $query->whereHas('order', fn (Builder $query) => $query->withTrashed())),
             ])
-            ->actions([
-                Tables\Actions\Action::make('Detail')
+            ->recordActions([
+                Action::make('Detail')
                     ->button()
                     ->icon('heroicon-o-information-circle')
                     ->modalSubmitAction(false)
                     ->modalCancelAction(false)
                     ->modalHeading()
                     ->stickyModalHeader()
-                    ->modalWidth(MaxWidth::FiveExtraLarge)
-                    ->infolist(fn (Spk $record) => self::generateInfolist($record)),
-                Tables\Actions\Action::make('Laporan')
+                    ->modalWidth(Width::FiveExtraLarge)
+                    ->schema(fn (Spk $record) => self::generateInfolist($record)),
+                Action::make('Laporan')
                     ->button()
                     ->label('Laporan')
                     ->icon('heroicon-o-document-text')
                     ->color('primary')
                     ->url(fn (Spk $record) => url('operator/spks/'.$record->id.'/fill-report')),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 // Tables\Actions\BulkActionGroup::make([
                 //     Tables\Actions\DeleteBulkAction::make(),
                 // ]),
             ])
             ->groups([
-                Tables\Grouping\Group::make('order.name')
+                Group::make('order.name')
                     ->label('Order')
                     ->titlePrefixedWithLabel(false)
                     ->getTitleFromRecordUsing(fn (Spk $record) => $record->order->name.' - '.$record->order->document_number)
@@ -115,7 +121,7 @@ class SpkResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->recordUrl(fn (Spk $record) => url('operator/spks/'.$record->id.'/fill-report'))
-            ->recordAction(false);
+            ->recordAction(null);
     }
 
     public static function generateInfolist(Spk $record): array
@@ -145,6 +151,7 @@ class SpkResource extends Resource
             $productNameHtml = new HtmlString('<span class="font-reguler">'.$productName.'</span>');
 
             $infolist[] = Section::make($productNameHtml)
+                ->columnSpanFull()
                 ->schema([
                     TextEntry::make('id')
                         ->label('RIM')
@@ -164,6 +171,7 @@ class SpkResource extends Resource
 
         return [
             Section::make('Informasi SPK')
+                ->columnSpanFull()
                 ->columns(['md' => 2])
                 ->schema([
                     TextEntry::make('order.name')
@@ -213,6 +221,7 @@ class SpkResource extends Resource
                         ->formatStateUsing(fn ($record) => $record->note ?? '-'),
                 ]),
             Section::make('Kebutuhan Kertas')
+                ->columnSpanFull()
                 ->description('Kebutuhan kertas termasuk spare')
                 ->schema($infolist),
         ];
@@ -228,10 +237,10 @@ class SpkResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListSpks::route('/'),
+            'index' => ListSpks::route('/'),
             // 'create' => Pages\CreateSpk::route('/create'),
-            'edit' => Pages\EditSpk::route('/{record}/edit'),
-            'report' => Pages\FillReport::route('/{record}/fill-report'),
+            'edit' => EditSpk::route('/{record}/edit'),
+            'report' => FillReport::route('/{record}/fill-report'),
         ];
     }
 

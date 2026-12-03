@@ -15,6 +15,8 @@ class FilamentPanelsSmokeTest extends TestCase
         $this->assertArrayHasKey('operator', $panels);
         $this->assertSame('', $panels['admin']->getPath());
         $this->assertSame('operator', $panels['operator']->getPath());
+        $this->assertTrue($panels['admin']->hasPlugin('awcodes/light-switch'));
+        $this->assertTrue($panels['operator']->hasPlugin('awcodes/light-switch'));
     }
 
     public function test_guest_is_redirected_to_admin_login_page(): void

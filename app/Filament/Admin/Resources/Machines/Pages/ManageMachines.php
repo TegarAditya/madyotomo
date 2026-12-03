@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\MachineResource\Pages;
+namespace App\Filament\Admin\Resources\Machines\Pages;
 
-use App\Filament\Admin\Resources\MachineResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\Machines\MachineResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManageMachines extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Operator\Resources\SpkResource\Pages;
+namespace App\Filament\Operator\Resources\Spks\Pages;
 
-use App\Filament\Operator\Resources\SpkResource;
+use App\Filament\Operator\Resources\Spks\SpkResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 

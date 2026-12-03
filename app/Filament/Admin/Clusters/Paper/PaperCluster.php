@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Filament\Admin\Clusters;
+namespace App\Filament\Admin\Clusters\Paper;
 
 use Filament\Clusters\Cluster;
 
-class Paper extends Cluster
+class PaperCluster extends Cluster
 {
-    protected static ?string $navigationIcon = 'heroicon-o-squares-2x2';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-squares-2x2';
 
-    protected static ?string $navigationGroup = 'Master Produksi';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Produksi';
 }

@@ -37,7 +37,7 @@ class ProductReport extends Model
 
     public function getDurationAttribute($value)
     {
-        return $value ?? \Carbon\Carbon::parse($this->start_time)->diff(\Carbon\Carbon::parse($this->end_time))->format('%H:%I:%S');
+        return $value ?? Carbon::parse($this->start_time)->diff(Carbon::parse($this->end_time))->format('%H:%I:%S');
     }
 
     public function spk()

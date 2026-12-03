@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Admin\Resources\InvoiceReportResource\Pages;
+namespace App\Filament\Admin\Resources\InvoiceReports\Pages;
 
-use App\Filament\Admin\Resources\InvoiceReportResource;
+use App\Filament\Admin\Resources\InvoiceReports\InvoiceReportResource;
 use App\Models\Invoice;
 use Filament\Resources\Pages\CreateRecord;
 

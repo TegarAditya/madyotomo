@@ -1,13 +1,20 @@
 <?php
 
-namespace App\Filament\Admin\Resources\OrderResource\RelationManagers;
+namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Models\Curriculum;
 use App\Models\EducationLevel;
 use App\Models\Semester;
 use App\Models\Type;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -16,11 +23,11 @@ class ProductsRelationManager extends RelationManager
 {
     protected static string $relationship = 'products';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Select::make('semester_id')
+        return $schema
+            ->components([
+                Select::make('semester_id')
                     ->label('Semester')
                     ->searchable()
                     ->options(
@@ -29,7 +36,7 @@ class ProductsRelationManager extends RelationManager
                     ->dehydrated(false)
                     ->live()
                     ->required(),
-                Forms\Components\Select::make('curriculum_id')
+                Select::make('curriculum_id')
                     ->label('Kurikulum')
                     ->searchable()
                     ->options(
@@ -38,7 +45,7 @@ class ProductsRelationManager extends RelationManager
                     ->dehydrated(false)
                     ->live()
                     ->required(),
-                Forms\Components\Select::make('education_level_id')
+                Select::make('education_level_id')
                     ->label('Jenjang')
                     ->searchable()
                     ->options(
@@ -47,7 +54,7 @@ class ProductsRelationManager extends RelationManager
                     ->dehydrated(false)
                     ->live()
                     ->required(),
-                Forms\Components\Select::make('type_id')
+                Select::make('type_id')
                     ->name('Type')
                     ->searchable()
                     ->live()
@@ -64,11 +71,11 @@ class ProductsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('name')
             ->columns([
-                Tables\Columns\TextColumn::make('educationSubject.name')
+                TextColumn::make('educationSubject.name')
                     ->searchable()
                     ->sortable()
                     ->label('Mapel'),
-                Tables\Columns\TextColumn::make('educationClass.name')
+                TextColumn::make('educationClass.name')
                     ->searchable()
                     ->sortable()
                     ->label('Kelas'),
@@ -77,15 +84,15 @@ class ProductsRelationManager extends RelationManager
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

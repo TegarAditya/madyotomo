@@ -1,9 +1,29 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\Products;
 
-use App\Filament\Admin\Resources\ProductResource\Pages;
-use App\Filament\Admin\Resources\ProductResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Hidden;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ImportAction;
+use Filament\Actions\ExportAction;
+use App\Filament\Admin\Resources\Products\Pages\ManageProducts;
+use App\Filament\Admin\Resources\Products\Pages\ViewProducts;
+use App\Filament\Admin\Resources\Products\RelationManagers\OrderProductsRelationManager;
 use App\Filament\Exports\ProductExporter;
 use App\Filament\Imports\ProductImporter;
 use App\Models\Curriculum;
@@ -14,8 +34,6 @@ use App\Models\Product;
 use App\Models\Semester;
 use App\Models\Type;
 use Filament\Forms;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -27,9 +45,9 @@ class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
 
-    protected static ?string $navigationGroup = 'Master Produksi';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Produksi';
 
-    protected static ?string $navigationIcon = 'heroicon-o-beaker';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-beaker';
 
     protected static bool $shouldRegisterNavigation = true;
 
@@ -42,22 +60,23 @@ class ProductResource extends Resource
         return self::$lastProduct ??= Product::latest('created_at')->first();
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         if (static::getLastProduct()) {
             static::$lastProduct = static::getLastProduct();
         }
 
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make()
+                    ->columnSpanFull()
                     ->columns([
                         'md' => 4,
                         'sm' => 1,
                     ])
                     ->hiddenOn(['view'])
                     ->schema([
-                        Forms\Components\Select::make('semester_id')
+                        Select::make('semester_id')
                             ->label('Semester')
                             ->searchable()
                             ->options(
@@ -70,7 +89,7 @@ class ProductResource extends Resource
                             ])
                             ->live()
                             ->required(),
-                        Forms\Components\Select::make('curriculum_id')
+                        Select::make('curriculum_id')
                             ->label('Kurikulum')
                             ->searchable()
                             ->options(
@@ -79,7 +98,7 @@ class ProductResource extends Resource
                             ->default(fn () => session('product_form.curriculum_id') ?? static::$lastProduct?->curriculum_id)
                             ->live()
                             ->required(),
-                        Forms\Components\Select::make('education_level_id')
+                        Select::make('education_level_id')
                             ->label('Jenjang')
                             ->searchable()
                             ->options(
@@ -88,7 +107,7 @@ class ProductResource extends Resource
                             ->default(fn () => session('product_form.education_level_id') ?? static::$lastProduct?->education_level_id)
                             ->live()
                             ->required(),
-                        Forms\Components\Select::make('education_subject_id')
+                        Select::make('education_subject_id')
                             ->label('Mata Pelajaran')
                             ->searchable()
                             ->default(fn () => session('product_form.education_subject_id') ?? static::$lastProduct?->education_subject_id)
@@ -101,7 +120,7 @@ class ProductResource extends Resource
                             )
                             ->live()
                             ->required(),
-                        Forms\Components\Select::make('education_class_id')
+                        Select::make('education_class_id')
                             ->label('Kelas')
                             ->searchable()
                             ->options(
@@ -110,7 +129,7 @@ class ProductResource extends Resource
                             ->default(fn () => session('product_form.education_class_id') ?? static::$lastProduct?->education_class_id)
                             ->live()
                             ->required(),
-                        Forms\Components\Select::make('type_id')
+                        Select::make('type_id')
                             ->name('Type')
                             ->searchable()
                             ->live()
@@ -121,10 +140,11 @@ class ProductResource extends Resource
                             ->required(),
                     ]),
                 Section::make()
+                    ->columnSpanFull()
                     ->columns(1)
                     ->hiddenOn(['view'])
                     ->schema([
-                        Forms\Components\Placeholder::make('name')
+                        Placeholder::make('name')
                             ->label('Nama Produk')
                             ->content(function (callable $set, $get) {
                                 $semester_id = $get('semester_id');
@@ -151,47 +171,48 @@ class ProductResource extends Resource
 
                                 return $productName;
                             }),
-                        Forms\Components\Hidden::make('name')
+                        Hidden::make('name')
                             ->unique(ignoreRecord: true)
                             ->validationMessages([
                                 'unique' => 'The product has already been registered.',
                             ]),
                     ]),
                 Section::make()
+                    ->columnSpanFull()
                     ->columns(2)
                     ->visibleOn(['view'])
                     ->schema([
-                        Forms\Components\Placeholder::make('code')
+                        Placeholder::make('code')
                             ->label('Kode MMJ')
                             ->inlineLabel()
                             ->content(function (Product $record) {
                                 return $record->code;
                             }),
-                        Forms\Components\Placeholder::make('education_subject')
+                        Placeholder::make('education_subject')
                             ->label('Mata Pelajaran')
                             ->inlineLabel()
                             ->content(function (Product $record) {
                                 return $record->educationSubject->name;
                             }),
-                        Forms\Components\Placeholder::make('education_grade')
+                        Placeholder::make('education_grade')
                             ->label('Jenjang Kelas')
                             ->inlineLabel()
                             ->content(function (Product $record) {
                                 return $record->educationLevel->name . ' - ' . $record->educationClass->name;
                             }),
-                        Forms\Components\Placeholder::make('curriculum')
+                        Placeholder::make('curriculum')
                             ->label('Kurikulum')
                             ->inlineLabel()
                             ->content(function (Product $record) {
                                 return $record->curriculum->name;
                             }),
-                        Forms\Components\Placeholder::make('semester')
+                        Placeholder::make('semester')
                             ->label('Semester')
                             ->inlineLabel()
                             ->content(function (Product $record) {
                                 return $record->semester->name;
                             }),
-                        Forms\Components\Placeholder::make('type')
+                        Placeholder::make('type')
                             ->label('Tipe')
                             ->inlineLabel()
                             ->content(function (Product $record) {
@@ -205,86 +226,86 @@ class ProductResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('code')
+                TextColumn::make('code')
                     ->label('Kode MMJ'),
-                Tables\Columns\TextColumn::make('educationSubject.name')
+                TextColumn::make('educationSubject.name')
                     ->label('Mapel')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('curriculum.code')
+                TextColumn::make('curriculum.code')
                     ->label('Kurikulum')
                     ->formatStateUsing(function (string $state) {
                         return Curriculum::firstWhere('code', $state)->name;
                     })
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('educationClass.name')
+                TextColumn::make('educationClass.name')
                     ->label('Kelas')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('educationLevel.name')
+                TextColumn::make('educationLevel.name')
                     ->label('Jenjang')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('semester.name')
+                TextColumn::make('semester.name')
                     ->label('Semester')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('type.name')
+                TextColumn::make('type.name')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\SelectFilter::make('educationSubject')
+                TrashedFilter::make(),
+                SelectFilter::make('educationSubject')
                     ->label('Mapel')
                     ->searchable()
                     ->relationship('educationSubject', 'name'),
-                Tables\Filters\SelectFilter::make('type')
+                SelectFilter::make('type')
                     ->label('Tipe')
                     ->searchable()
                     ->relationship('type', 'name'),
-                Tables\Filters\SelectFilter::make('semester')
+                SelectFilter::make('semester')
                     ->label('Semester')
                     ->relationship('semester', 'name'),
-                Tables\Filters\SelectFilter::make('educationLevel')
+                SelectFilter::make('educationLevel')
                     ->label('Jenjang')
                     ->relationship('educationLevel', 'name'),
-                Tables\Filters\SelectFilter::make('educationClass')
+                SelectFilter::make('educationClass')
                     ->label('Kelas')
                     ->relationship('educationClass', 'name'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\ActionGroup::make([
-                    Tables\Actions\DeleteAction::make(),
-                    Tables\Actions\ForceDeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                ActionGroup::make([
+                    DeleteAction::make(),
+                    ForceDeleteAction::make(),
                 ]),
-                Tables\Actions\RestoreAction::make(),
+                RestoreAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make(),
+                    RestoreBulkAction::make(),
                 ]),
             ])
             ->headerActions([
-                Tables\Actions\ImportAction::make()
+                ImportAction::make()
                     ->importer(ProductImporter::class),
-                Tables\Actions\ExportAction::make()
+                ExportAction::make()
                     ->exporter(ProductExporter::class),
             ])
             ->defaultSort('created_at', 'desc')
@@ -306,15 +327,15 @@ class ProductResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManageProducts::route('/'),
-            'view' => Pages\ViewProducts::route('/{record}'),
+            'index' => ManageProducts::route('/'),
+            'view' => ViewProducts::route('/{record}'),
         ];
     }
 
     public static function getRelations(): array
     {
         return [
-            RelationManagers\OrderProductsRelationManager::class,
+            OrderProductsRelationManager::class,
         ];
     }
 

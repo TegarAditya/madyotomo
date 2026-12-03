@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\PaperResource\Pages;
+namespace App\Filament\Admin\Resources\Papers\Pages;
 
-use App\Filament\Admin\Resources\PaperResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\Papers\PaperResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManagePapers extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

@@ -1,16 +1,32 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\InvoiceReports;
 
-use App\Filament\Admin\Resources\InvoiceReportResource\Pages;
-use App\Filament\Admin\Resources\InvoiceReportResource\RelationManagers\InvoicesRelationManager;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Forms\Components\Placeholder;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Admin\Resources\InvoiceReports\Pages\ListInvoiceReports;
+use App\Filament\Admin\Resources\InvoiceReports\Pages\CreateInvoiceReport;
+use App\Filament\Admin\Resources\InvoiceReports\Pages\ViewInvoiceReport;
+use App\Filament\Admin\Resources\InvoiceReports\Pages\EditInvoiceReport;
+use DateTime;
+use App\Filament\Admin\Resources\InvoiceReports\RelationManagers\InvoicesRelationManager;
 use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\InvoiceReport;
 use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Get;
-use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -24,21 +40,23 @@ class InvoiceReportResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    protected static ?string $navigationGroup = 'Master Order';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Order';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Detail Rekap Invoice')
+        return $schema
+            ->components([
+                Section::make('Detail Rekap Invoice')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
-                        Forms\Components\Fieldset::make()
+                        Fieldset::make()
+                            ->columnSpanFull()
                             ->label('Nomor Dokumen')
                             ->schema([
-                                Forms\Components\Placeholder::make('document_number_create')
+                                Placeholder::make('document_number_create')
                                     ->hiddenLabel()
                                     ->visibleOn('create')
                                     ->content(function (Get $get, Set $set) {
@@ -52,66 +70,69 @@ class InvoiceReportResource extends Resource
 
                                         return 'Lengkapi kolom di bawah ini';
                                     }),
-                                Forms\Components\Placeholder::make('document_number_view')
+                                Placeholder::make('document_number_view')
                                     ->hiddenLabel()
                                     ->hiddenOn('create')
                                     ->content(fn ($record) => $record->document_number),
-                                Forms\Components\Hidden::make('document_number'),
+                                Hidden::make('document_number'),
                             ]),
-                        Forms\Components\Fieldset::make()
+                        Fieldset::make()
+                            ->columnSpanFull()
                             ->label('Detail')
                             ->visibleOn('view')
                             ->schema([
-                                Forms\Components\Placeholder::make('customer')
+                                Placeholder::make('customer')
                                     ->label('Pelanggan')
                                     ->content(fn ($record) => $record->customer->name),
-                                Forms\Components\Placeholder::make('entry_date')
+                                Placeholder::make('entry_date')
                                     ->label('Tanggal Buat')
                                     ->content(fn ($record) => $record->entry_date),
-                                Forms\Components\Placeholder::make('start_date')
+                                Placeholder::make('start_date')
                                     ->label('Tanggal Awal')
                                     ->content(fn ($record) => $record->start_date),
-                                Forms\Components\Placeholder::make('end_date')
+                                Placeholder::make('end_date')
                                     ->label('Tanggal Akhir')
                                     ->content(fn ($record) => $record->end_date),
-                                Forms\Components\Placeholder::make('description')
+                                Placeholder::make('description')
                                     ->label('Deskripsi')
                                     ->content(fn ($record) => $record->description)
                                     ->columnSpanFull(),
                             ]),
-                        Forms\Components\Fieldset::make()
+                        Fieldset::make()
+                            ->columnSpanFull()
                             ->label('Detail')
                             ->hiddenOn('view')
                             ->schema([
-                                Forms\Components\Select::make('customer_id')
+                                Select::make('customer_id')
                                     ->label('Pelanggan')
                                     ->relationship('customer', 'name')
                                     ->default(Customer::count() === 1 ? Customer::first()->getKey() : null)
                                     ->live()
                                     ->required(),
-                                Forms\Components\DatePicker::make('entry_date')
+                                DatePicker::make('entry_date')
                                     ->label('Tanggal Buat')
                                     ->live()
                                     ->required(),
-                                Forms\Components\DatePicker::make('start_date')
+                                DatePicker::make('start_date')
                                     ->label('Tanggal Awal')
                                     ->live()
                                     ->required(),
-                                Forms\Components\DatePicker::make('end_date')
+                                DatePicker::make('end_date')
                                     ->label('Tanggal Akhir')
                                     ->live()
                                     ->required(),
-                                Forms\Components\Textarea::make('description')
+                                Textarea::make('description')
                                     ->label('Deskripsi')
                                     ->default('-')
                                     ->required()
                                     ->columnSpanFull(),
                             ]),
-                        Forms\Components\Fieldset::make()
+                        Fieldset::make()
+                            ->columnSpanFull()
                             ->label('Ringkasan Transaksi')
                             ->columns(3)
                             ->schema([
-                                Forms\Components\Placeholder::make('total_quantity')
+                                Placeholder::make('total_quantity')
                                     ->label('Total Jumlah')
                                     ->content(function ($get) {
                                         if ($get('start_date') && $get('end_date')) {
@@ -129,7 +150,7 @@ class InvoiceReportResource extends Resource
 
                                         return 'Data belum lengkap';
                                     }),
-                                Forms\Components\Placeholder::make('average_price')
+                                Placeholder::make('average_price')
                                     ->label('Rata-rata (dibulatkan)')
                                     ->content(function ($get) {
                                         if ($get('start_date') && $get('end_date')) {
@@ -145,7 +166,7 @@ class InvoiceReportResource extends Resource
 
                                         return 'Data belum lengkap';
                                     }),
-                                Forms\Components\Placeholder::make('total_amount')
+                                Placeholder::make('total_amount')
                                     ->label('Total Transaksi')
                                     ->content(function ($get) {
                                         if ($get('start_date') && $get('end_date')) {
@@ -165,10 +186,11 @@ class InvoiceReportResource extends Resource
                                     }),
                             ]),
                     ]),
-                Forms\Components\Section::make('Daftar Invoice Terkait')
+                Section::make('Daftar Invoice Terkait')
+                    ->columnSpanFull()
                     ->visibleOn('create')
                     ->schema([
-                        Forms\Components\Placeholder::make('invoices')
+                        Placeholder::make('invoices')
                             ->hiddenLabel()
                             ->content(function (callable $get) {
                                 $start = $get('start_date');
@@ -187,30 +209,30 @@ class InvoiceReportResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('document_number')
+                TextColumn::make('document_number')
                     ->label('Nomor Dokumen')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('customer.code')
+                TextColumn::make('customer.code')
                     ->label('Pelanggan')
                     ->tooltip(fn ($record) => $record->customer->name)
                     ->searchable(),
-                Tables\Columns\TextColumn::make('entry_date')
+                TextColumn::make('entry_date')
                     ->label('Tanggal Dibuat')
                     ->date('d-m-Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('start_date')
+                TextColumn::make('start_date')
                     ->label('Tanggal Awal')
                     ->date('d-m-Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('end_date')
+                TextColumn::make('end_date')
                     ->label('Tanggal Akhir')
                     ->date('d-m-Y', 'Asia/Jakarta')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -218,15 +240,15 @@ class InvoiceReportResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\Action::make('Export')
+            ->recordActions([
+                Action::make('Export')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->action(fn ($record) => $record->getInvoiceReportDocument($record->start_date, $record->end_date)),
-                Tables\Actions\ViewAction::make(),
+                ViewAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('entry_date', 'desc');
@@ -242,10 +264,10 @@ class InvoiceReportResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListInvoiceReports::route('/'),
-            'create' => Pages\CreateInvoiceReport::route('/create'),
-            'view' => Pages\ViewInvoiceReport::route('/{record}'),
-            'edit' => Pages\EditInvoiceReport::route('/{record}/edit'),
+            'index' => ListInvoiceReports::route('/'),
+            'create' => CreateInvoiceReport::route('/create'),
+            'view' => ViewInvoiceReport::route('/{record}'),
+            'edit' => EditInvoiceReport::route('/{record}/edit'),
         ];
     }
 
@@ -256,8 +278,8 @@ class InvoiceReportResource extends Resource
 
         $used_number = (Invoice::all()->first()) ? $latestNumber + 1 : 1;
         $customer = Customer::find($customerId)->code ?? 'XXX';
-        $month = (new \DateTime('@'.strtotime($entryDate)))->format('m');
-        $year = (new \DateTime('@'.strtotime($entryDate)))->format('Y');
+        $month = (new DateTime('@'.strtotime($entryDate)))->format('m');
+        $year = (new DateTime('@'.strtotime($entryDate)))->format('Y');
         $romanNumerals = [
             '01' => 'I',
             '02' => 'II',

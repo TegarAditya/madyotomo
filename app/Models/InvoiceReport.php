@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use AnourValar\Office\SheetsService;
+use AnourValar\Office\Format;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -67,9 +69,9 @@ class InvoiceReport extends Model
         ];
 
         return response()->streamDownload(function () use ($data) {
-            echo (new \AnourValar\Office\SheetsService)
+            echo (new SheetsService)
                 ->generate(resource_path().'/template/invoice_summary_template.xlsx', $data)
-                ->save(\AnourValar\Office\Format::Xlsx);
+                ->save(Format::Xlsx);
         }, str_replace('/', '_', $this->document_number).'.xlsx');
     }
 }

@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\EducationLevelResource\Pages;
+namespace App\Filament\Admin\Resources\EducationLevels\Pages;
 
-use App\Filament\Admin\Resources\EducationLevelResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\EducationLevels\EducationLevelResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManageEducationLevels extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\TypeResource\Pages;
+namespace App\Filament\Admin\Resources\Types\Pages;
 
-use App\Filament\Admin\Resources\TypeResource;
+use Filament\Actions\EditAction;
+use App\Filament\Admin\Resources\Types\TypeResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -13,7 +14,7 @@ class ViewType extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
+            EditAction::make(),
         ];
     }
 }

@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Filament\Admin\Resources\InvoiceReportResource\RelationManagers;
+namespace App\Filament\Admin\Resources\InvoiceReports\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
 use App\Models\Invoice;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -15,11 +17,11 @@ class InvoicesRelationManager extends RelationManager
 
     protected static ?string $title = 'Invoice terkait';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('document_number')
+        return $schema
+            ->components([
+                TextInput::make('document_number')
                     ->label('No. Invoice')
                     ->required()
                     ->maxLength(255),
@@ -31,17 +33,17 @@ class InvoicesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('document_number')
             ->columns([
-                Tables\Columns\TextColumn::make('document_number')
+                TextColumn::make('document_number')
                     ->label('No. Invoice'),
-                Tables\Columns\TextColumn::make('price')
+                TextColumn::make('price')
                     ->label('Harga/Druk')
                     ->money('IDR', locale: 'id-ID')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('total')
+                TextColumn::make('total')
                     ->label('Jumlah')
                     ->numeric(decimalSeparator: ',', thousandsSeparator: '.')
                     ->default(fn (Invoice $record) => $record->order->order_products->sum('quantity')),
-                Tables\Columns\TextColumn::make('total_price')
+                TextColumn::make('total_price')
                     ->label('Total Harga')
                     ->money('IDR', locale: 'id-ID')
                     ->default(fn (Invoice $record) => $record->price * $record->order->order_products->sum('quantity')),
@@ -52,10 +54,10 @@ class InvoicesRelationManager extends RelationManager
             ->headerActions([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 //
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 //
             ]);
     }

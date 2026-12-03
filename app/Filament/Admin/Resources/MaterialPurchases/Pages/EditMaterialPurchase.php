@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Filament\Admin\Resources\MaterialPurchaseResource\Pages;
+namespace App\Filament\Admin\Resources\MaterialPurchases\Pages;
 
-use App\Filament\Admin\Resources\MaterialPurchaseResource;
+use Filament\Actions\ViewAction;
+use Filament\Actions\DeleteAction;
+use App\Filament\Admin\Resources\MaterialPurchases\MaterialPurchaseResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,8 +15,8 @@ class EditMaterialPurchase extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\ViewAction::make(),
-            Actions\DeleteAction::make(),
+            ViewAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

@@ -1,11 +1,18 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\MaterialSuppliers;
 
-use App\Filament\Admin\Resources\MaterialSupplierResource\Pages;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Admin\Resources\MaterialSuppliers\Pages\ManageMaterialSuppliers;
 use App\Models\MaterialSupplier;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -14,34 +21,34 @@ class MaterialSupplierResource extends Resource
 {
     protected static ?string $model = MaterialSupplier::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-building-storefront';
 
-    protected static ?string $navigationGroup = 'Master Bahan';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Bahan';
 
     protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'Supplier Bahan';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('code')
+        return $schema
+            ->components([
+                TextInput::make('code')
                     ->label('Kode')
                     ->hidden()
                     ->maxLength(255)
                     ->default(null),
-                Forms\Components\TextInput::make('name')
+                TextInput::make('name')
                     ->label('Nama')
                     ->autocomplete(false)
                     ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('phone')
+                TextInput::make('phone')
                     ->label('Telepon')
                     ->tel()
                     ->maxLength(255)
                     ->default(null),
-                Forms\Components\Textarea::make('address')
+                Textarea::make('address')
                     ->label('Alamat')
                     ->maxLength(255)
                     ->columnSpanFull()
@@ -53,27 +60,27 @@ class MaterialSupplierResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('code')
+                TextColumn::make('code')
                     ->hidden()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Nama')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('address')
+                TextColumn::make('address')
                     ->label('Alamat')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('phone')
+                TextColumn::make('phone')
                     ->label('Telepon')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -81,13 +88,13 @@ class MaterialSupplierResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -95,7 +102,7 @@ class MaterialSupplierResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ManageMaterialSuppliers::route('/'),
+            'index' => ManageMaterialSuppliers::route('/'),
         ];
     }
 }

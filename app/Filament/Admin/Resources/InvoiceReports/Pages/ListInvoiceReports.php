@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\InvoiceReportResource\Pages;
+namespace App\Filament\Admin\Resources\InvoiceReports\Pages;
 
-use App\Filament\Admin\Resources\InvoiceReportResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\InvoiceReports\InvoiceReportResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
@@ -13,7 +14,7 @@ class ListInvoiceReports extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

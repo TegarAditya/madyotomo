@@ -1,10 +1,16 @@
 <?php
 
-namespace App\Filament\Admin\Resources\ProductResource\RelationManagers;
+namespace App\Filament\Admin\Resources\Products\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Models\OrderProduct;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,11 +23,11 @@ class OrderProductsRelationManager extends RelationManager
 
     protected static ?string $title = 'SPK Terkait';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('id')
+        return $schema
+            ->components([
+                TextInput::make('id')
                     ->required()
                     ->maxLength(255),
             ]);
@@ -33,20 +39,20 @@ class OrderProductsRelationManager extends RelationManager
             ->query(OrderProduct::query()->whereHas('order')->where('product_id', $this->ownerRecord->id))
             ->recordTitleAttribute('id')
             ->columns([
-                Tables\Columns\TextColumn::make('order.proof_number')
+                TextColumn::make('order.proof_number')
                     ->label('No. SPK')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('order.name')
+                TextColumn::make('order.name')
                     ->label('Order'),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('result')
+                TextColumn::make('result')
                     ->label('Hasil')
                     ->numeric()
                     ->default(0),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn(string $state): string => match ($state) {
                         'Pending' => 'gray',
@@ -67,17 +73,17 @@ class OrderProductsRelationManager extends RelationManager
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\Action::make('spk')
+            ->recordActions([
+                Action::make('spk')
                     ->label('Lihat SPK')
                     ->icon('heroicon-o-eye')
                     ->url(fn($record) => route('filament.admin.resources.orders.view', ['record' => $record->order])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

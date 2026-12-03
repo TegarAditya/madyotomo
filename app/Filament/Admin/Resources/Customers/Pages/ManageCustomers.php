@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\CustomerResource\Pages;
+namespace App\Filament\Admin\Resources\Customers\Pages;
 
-use App\Filament\Admin\Resources\CustomerResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\Customers\CustomerResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManageCustomers extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

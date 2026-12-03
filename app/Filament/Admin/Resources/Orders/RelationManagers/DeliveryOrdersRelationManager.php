@@ -1,14 +1,28 @@
 <?php
 
-namespace App\Filament\Admin\Resources\OrderResource\RelationManagers;
+namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\CreateAction;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Models\DeliveryOrder;
 use App\Models\OrderProduct;
 use App\Models\Spk;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -22,11 +36,11 @@ class DeliveryOrdersRelationManager extends RelationManager
 
     protected static ?string $title = 'Surat Jalan';
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Placeholder::make('document_number_ph')
+        return $schema
+            ->components([
+                Placeholder::make('document_number_ph')
                     ->label('Nomor SPK')
                     ->content(function (callable $set, $get) {
                         $customer = $this->getOwnerRecord()->customer->code;
@@ -60,18 +74,18 @@ class DeliveryOrdersRelationManager extends RelationManager
                         return $document_number;
                     })
                     ->visibleOn(['create']),
-                Forms\Components\TextInput::make('document_number')
+                TextInput::make('document_number')
                     ->label('Nomor SPK')
                     ->unique(ignoreRecord: true),
-                Forms\Components\Hidden::make('document_number')
+                Hidden::make('document_number')
                     ->visibleOn(['create']),
-                Forms\Components\DatePicker::make('entry_date')
+                DatePicker::make('entry_date')
                     ->default(now())
                     ->required(),
-                Forms\Components\RichEditor::make('note')
+                RichEditor::make('note')
                     ->required()
                     ->columnSpanFull(),
-                Forms\Components\Repeater::make('deliveryOrderProducts')
+                Repeater::make('deliveryOrderProducts')
                     ->hiddenLabel()
                     ->relationship()
                     ->columns([
@@ -80,7 +94,7 @@ class DeliveryOrdersRelationManager extends RelationManager
                     ->columnSpanFull()
                     ->addActionLabel('Tambah Produk')
                     ->schema([
-                        Forms\Components\Select::make('order_product_id')
+                        Select::make('order_product_id')
                             ->label('Pilih Produk')
                             ->options(function () {
                                 return OrderProduct::query()
@@ -102,7 +116,7 @@ class DeliveryOrdersRelationManager extends RelationManager
                             })
                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                             ->required(),
-                        Forms\Components\TextInput::make('quantity')
+                        TextInput::make('quantity')
                             ->label('Jumlah')
                             ->numeric()
                             ->required(),
@@ -114,38 +128,38 @@ class DeliveryOrdersRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('number')
+                TextColumn::make('number')
                     ->label('No.')
                     ->default(fn (stdClass $rowLoop) => $rowLoop->index + 1 .'.')
                     ->extraHeaderAttributes(['style' => 'width:80px']),
-                Tables\Columns\TextColumn::make('document_number'),
+                TextColumn::make('document_number'),
             ])
             ->filters([
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                CreateAction::make(),
             ])
-            ->actions([
-                Tables\Actions\Action::make('pdf')
+            ->recordActions([
+                Action::make('pdf')
                     ->label('Download')
                     ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->authorize(true)
                     ->action(fn (DeliveryOrder $record) => $this->downloadDeliveryOrder($record)),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
 
     public function isReadOnly(): bool
     {
-        if (Auth::user()->can('create_order')) {
+        if (Auth::user()->can('Create:Order')) {
             return false;
         }
 

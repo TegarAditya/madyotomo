@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Filament\Admin\Resources\InvoiceReportResource\Pages;
+namespace App\Filament\Admin\Resources\InvoiceReports\Pages;
 
-use App\Filament\Admin\Resources\InvoiceReportResource;
+use Filament\Actions\ViewAction;
+use Filament\Actions\DeleteAction;
+use App\Filament\Admin\Resources\InvoiceReports\InvoiceReportResource;
 use App\Models\Invoice;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
@@ -14,8 +16,8 @@ class EditInvoiceReport extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\ViewAction::make(),
-            Actions\DeleteAction::make(),
+            ViewAction::make(),
+            DeleteAction::make(),
         ];
     }
 

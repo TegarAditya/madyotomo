@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Admin\Resources\TypeResource\Pages;
+namespace App\Filament\Admin\Resources\Types\Pages;
 
-use App\Filament\Admin\Resources\TypeResource;
+use Filament\Actions\CreateAction;
+use App\Filament\Admin\Resources\Types\TypeResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
 
@@ -13,7 +14,7 @@ class ManageTypes extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

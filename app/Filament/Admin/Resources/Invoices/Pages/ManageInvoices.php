@@ -1,12 +1,14 @@
 <?php
 
-namespace App\Filament\Admin\Resources\InvoiceResource\Pages;
+namespace App\Filament\Admin\Resources\Invoices\Pages;
 
-use App\Filament\Admin\Resources\InvoiceResource;
+use Filament\Actions\CreateAction;
+use Filament\Schemas\Components\Tabs\Tab;
+use DateTime;
+use App\Filament\Admin\Resources\Invoices\InvoiceResource;
 use App\Models\Order;
 use App\Models\Semester;
 use Filament\Actions;
-use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageInvoices extends ManageRecords
@@ -16,8 +18,8 @@ class ManageInvoices extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
-                ->mutateFormDataUsing(function (array $data) {
+            CreateAction::make()
+                ->mutateDataUsing(function (array $data) {
                     $data['document_number'] = $this->getInvoiceNumber($data['entry_date'], $data['order_id']);
 
                     $data['due_date'] = $data['due_date'] ?? now()->addDays(7)->format('Y-m-d');
@@ -60,8 +62,8 @@ class ManageInvoices extends ManageRecords
         $order = Order::find($order_id);
         $used_number = strstr($order->document_number, '/', true);
         $customer = $order->customer->code;
-        $month = (new \DateTime('@' . strtotime($entryDate)))->format('m');
-        $year = (new \DateTime('@' . strtotime($entryDate)))->format('Y');
+        $month = (new DateTime('@' . strtotime($entryDate)))->format('m');
+        $year = (new DateTime('@' . strtotime($entryDate)))->format('Y');
         $romanNumerals = [
             '01' => 'I',
             '02' => 'II',

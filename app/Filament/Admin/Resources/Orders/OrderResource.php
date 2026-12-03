@@ -1,9 +1,35 @@
 <?php
 
-namespace App\Filament\Admin\Resources;
+namespace App\Filament\Admin\Resources\Orders;
 
-use App\Filament\Admin\Resources\OrderResource\Pages;
-use App\Filament\Admin\Resources\OrderResource\RelationManagers;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\DatePicker;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Repeater;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\ForceDeleteBulkAction;
+use App\Filament\Admin\Resources\Orders\RelationManagers\OrderProductsRelationManager;
+use App\Filament\Admin\Resources\Orders\RelationManagers\SpksRelationManager;
+use App\Filament\Admin\Resources\Orders\RelationManagers\DeliveryOrdersRelationManager;
+use App\Filament\Admin\Resources\Orders\RelationManagers\InvoicesRelationManager;
+use App\Filament\Admin\Resources\Orders\Pages\ListOrders;
+use App\Filament\Admin\Resources\Orders\Pages\CreateOrder;
+use App\Filament\Admin\Resources\Orders\Pages\ViewOrder;
+use App\Filament\Admin\Resources\Orders\Pages\EditOrder;
 use App\Models\Curriculum;
 use App\Models\Customer;
 use App\Models\EducationLevel;
@@ -16,8 +42,6 @@ use App\Models\Type;
 use Carbon\Carbon;
 use DateTime;
 use Filament\Forms;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -30,23 +54,23 @@ class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
 
-    protected static ?string $navigationGroup = 'Master Order';
+    protected static string | \UnitEnum | null $navigationGroup = 'Master Order';
 
-    protected static ?string $navigationIcon = 'heroicon-o-envelope';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-envelope';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('order_tabs')
+        return $schema
+            ->components([
+                Tabs::make('order_tabs')
                     ->columnSpanFull()
                     ->tabs([
-                        Forms\Components\Tabs\Tab::make('Informasi Order')
+                        Tab::make('Informasi Order')
                             ->columns([
                                 'md' => 2,
                             ])
                             ->schema([
-                                Forms\Components\Select::make('semester_id')
+                                Select::make('semester_id')
                                     ->label('Semester')
                                     ->options(
                                         Semester::latest()->pluck('name', 'id'),
@@ -55,13 +79,13 @@ class OrderResource extends Resource
                                     ->required()
                                     ->columnSpanFull()
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('document_number_ph')
+                                Placeholder::make('document_number_ph')
                                     ->label('Nomor Order')
                                     ->content(function (Model $record) {
                                         return $record->document_number;
                                     })
                                     ->visibleOn(['view']),
-                                Forms\Components\TextInput::make('document_index')
+                                TextInput::make('document_index')
                                     ->label('Nomor Order')
                                     ->default(fn() => (new static)->getLatestDocumentNumber())
                                     ->suffix(function ($set, $get, $state) {
@@ -74,34 +98,34 @@ class OrderResource extends Resource
                                     })
                                     ->live()
                                     ->visibleOn(['create']),
-                                Forms\Components\Hidden::make('document_number')
+                                Hidden::make('document_number')
                                     ->default('-/MT/OC/-/-/-')
                                     ->visibleOn(['create']),
-                                Forms\Components\TextInput::make('document_number')
+                                TextInput::make('document_number')
                                     ->visibleOn(['edit']),
-                                Forms\Components\TextInput::make('proof_number')
+                                TextInput::make('proof_number')
                                     ->label('Nomor Bukti')
                                     ->required()
                                     ->visibleOn(['create', 'edit'])
                                     ->maxLength(255),
-                                Forms\Components\Placeholder::make('proof_number_ph')
+                                Placeholder::make('proof_number_ph')
                                     ->label('Nomor Bukti')
                                     ->content(function ($get) {
                                         return $get('proof_number');
                                     })
                                     ->visibleOn(['view']),
-                                Forms\Components\TextInput::make('name')
+                                TextInput::make('name')
                                     ->label('Nama Order')
                                     ->required()
                                     ->visibleOn(['create', 'edit'])
                                     ->maxLength(255),
-                                Forms\Components\Placeholder::make('name_ph')
+                                Placeholder::make('name_ph')
                                     ->label('Nama Order')
                                     ->content(function ($get) {
                                         return $get('name');
                                     })
                                     ->visibleOn(['view']),
-                                Forms\Components\Select::make('customer_id')
+                                Select::make('customer_id')
                                     ->label('Customer')
                                     ->options(
                                         Customer::all()->pluck('name', 'id'),
@@ -110,19 +134,19 @@ class OrderResource extends Resource
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('customer_ph')
+                                Placeholder::make('customer_ph')
                                     ->label('Customer')
                                     ->content(function ($get) {
                                         return new HtmlString('<strong>' . Customer::find($get('customer_id'))->name . '</strong>');
                                     })
                                     ->visibleOn(['view']),
-                                Forms\Components\DatePicker::make('entry_date')
+                                DatePicker::make('entry_date')
                                     ->label('Tanggal Masuk')
                                     ->default((new DateTime)->format('Y-m-d H:i:s'))
                                     ->live()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('entry_date_ph')
+                                Placeholder::make('entry_date_ph')
                                     ->label('Tanggal Masuk')
                                     ->content(function ($get) {
                                         $dateString = Carbon::parse($get('entry_date'))->translatedFormat('l, j F Y');
@@ -130,11 +154,11 @@ class OrderResource extends Resource
                                         return new HtmlString('<strong>' . $dateString . '</strong>');
                                     })
                                     ->visibleOn(['view']),
-                                Forms\Components\DatePicker::make('deadline_date')
+                                DatePicker::make('deadline_date')
                                     ->label('Tanggal Deadline')
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('deadline_date_ph')
+                                Placeholder::make('deadline_date_ph')
                                     ->label('Tanggal Deadline')
                                     ->content(function ($get) {
                                         $dateString = Carbon::parse($get('deadline_date'))->translatedFormat('l, j F Y');
@@ -142,7 +166,7 @@ class OrderResource extends Resource
                                         return new HtmlString('<strong>' . $dateString . '</strong>');
                                     })
                                     ->visibleOn(['view']),
-                                Forms\Components\Select::make('paper_id')
+                                Select::make('paper_id')
                                     ->label('Kertas')
                                     ->options(
                                         Paper::all()->pluck('name', 'id'),
@@ -150,11 +174,11 @@ class OrderResource extends Resource
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('paper_ph')
+                                Placeholder::make('paper_ph')
                                     ->label('Kertas')
                                     ->content(fn($get) => Paper::find($get('paper_id'))->name)
                                     ->visibleOn(['view']),
-                                Forms\Components\Select::make('paper_config')
+                                Select::make('paper_config')
                                     ->label('Paper Config')
                                     ->options(
                                         Machine::distinct()->pluck('paper_config', 'paper_config'),
@@ -162,36 +186,37 @@ class OrderResource extends Resource
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('paper_config_ph')
+                                Placeholder::make('paper_config_ph')
                                     ->label('Paper Config')
                                     ->content(fn($get) => $get('paper_config'))
                                     ->visibleOn(['view']),
-                                Forms\Components\TextInput::make('finished_size')
+                                TextInput::make('finished_size')
                                     ->label('Ukuran Jadi')
                                     ->required()
                                     ->suffix('cm')
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('finished_size_ph')
+                                Placeholder::make('finished_size_ph')
                                     ->label('Ukuran Jadi')
                                     ->content(fn($get) => $get('finished_size'))
                                     ->visibleOn(['view']),
-                                Forms\Components\TextInput::make('material_size')
+                                TextInput::make('material_size')
                                     ->label('Ukuran Bahan')
                                     ->required()
                                     ->suffix('cm')
                                     ->visibleOn(['create', 'edit']),
-                                Forms\Components\Placeholder::make('material_size_ph')
+                                Placeholder::make('material_size_ph')
                                     ->label('Ukuran Bahan')
                                     ->content(fn($get) => $get('material_size'))
                                     ->visibleOn(['view']),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Tambah Produk')
+                        Tab::make('Tambah Produk')
                             ->hiddenOn(['view'])
                             ->schema([
                                 Section::make('Filter')
+                                    ->columnSpanFull()
                                     ->columns(4)
                                     ->schema([
-                                        Forms\Components\Select::make('semester_id')
+                                        Select::make('semester_id')
                                             ->label('Semester')
                                             ->searchable()
                                             ->options(
@@ -199,7 +224,7 @@ class OrderResource extends Resource
                                             )
                                             ->dehydrated(false)
                                             ->live(),
-                                        Forms\Components\Select::make('curriculum_id')
+                                        Select::make('curriculum_id')
                                             ->label('Kurikulum')
                                             ->searchable()
                                             ->options(
@@ -207,7 +232,7 @@ class OrderResource extends Resource
                                             )
                                             ->dehydrated(false)
                                             ->live(),
-                                        Forms\Components\Select::make('education_level_id')
+                                        Select::make('education_level_id')
                                             ->label('Jenjang')
                                             ->searchable()
                                             ->options(
@@ -215,7 +240,7 @@ class OrderResource extends Resource
                                             )
                                             ->dehydrated(false)
                                             ->live(),
-                                        Forms\Components\Select::make('type_id')
+                                        Select::make('type_id')
                                             ->name('Type')
                                             ->searchable()
                                             ->live()
@@ -224,11 +249,11 @@ class OrderResource extends Resource
                                             )
                                             ->dehydrated(false),
                                     ]),
-                                Forms\Components\Repeater::make('order_products')
+                                Repeater::make('order_products')
                                     ->label('Order Produk')
                                     ->relationship()
                                     ->schema([
-                                        Forms\Components\Select::make('product_id')
+                                        Select::make('product_id')
                                             ->label('Produk')
                                             ->options(
                                                 function ($get) {
@@ -257,7 +282,7 @@ class OrderResource extends Resource
                                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                                             ->searchable()
                                             ->required(),
-                                        Forms\Components\TextInput::make('quantity')
+                                        TextInput::make('quantity')
                                             ->label('Oplah')
                                             ->required()
                                             ->live()
@@ -267,10 +292,11 @@ class OrderResource extends Resource
                                     ->addActionLabel('Tambah Produk')
                                     ->columns(2)
                                     ->defaultItems(1),
-                                Forms\Components\Section::make('total_section')
+                                Section::make('total_section')
+                                    ->columnSpanFull()
                                     ->heading()
                                     ->schema([
-                                        Forms\Components\Placeholder::make('total')
+                                        Placeholder::make('total')
                                             ->content(function ($get) {
                                                 $total = collect($get('order_products'))->pluck('quantity')->map(function ($quantity) {
                                                     return intval($quantity);
@@ -290,32 +316,32 @@ class OrderResource extends Resource
         return $table
             ->deferLoading()
             ->columns([
-                Tables\Columns\TextColumn::make('document_number')
+                TextColumn::make('document_number')
                     ->label('Nomor Order')
                     ->searchable(isIndividual: true)
                     ->sortable(),
-                Tables\Columns\TextColumn::make('proof_number')
+                TextColumn::make('proof_number')
                     ->label('Nomor Bukti')
                     ->searchable(isIndividual: true)
                     ->sortable(),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Nama Order')
                     ->searchable(isIndividual: true)
                     ->sortable()
                     ->columnSpanFull(),
-                Tables\Columns\TextColumn::make('order_products_sum_quantity')
+                TextColumn::make('order_products_sum_quantity')
                     ->label('Jumlah')
                     ->numeric()
                     ->sum('order_products', 'quantity')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->sortable(),
-                Tables\Columns\TextColumn::make('customer.code')
+                TextColumn::make('customer.code')
                     ->label('Customer')
                     ->tooltip(fn($record) => $record->customer->name)
                     ->searchable(isIndividual: true)
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->color(fn(string $state): string => match ($state) {
                         'Pending' => 'gray',
@@ -334,48 +360,48 @@ class OrderResource extends Resource
                         'Invoice Dibuat' => 'heroicon-o-printer',
                     })
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('paper.name')
+                TextColumn::make('paper.name')
                     ->label('Kertas')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('finished_size')
+                TextColumn::make('finished_size')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('material_size')
+                TextColumn::make('material_size')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('entry_date')
+                TextColumn::make('entry_date')
                     ->label('Tanggal Masuk')
                     ->date('d-m-Y', 'Asia/Jakarta')
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('deadline_date')
+                TextColumn::make('deadline_date')
                     ->label('Tanggal Deadline')
                     ->date('d-m-Y', 'Asia/Jakarta')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
+                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('deleted_at')
+                TextColumn::make('deleted_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\Filter::make('semester')
+                TrashedFilter::make(),
+                Filter::make('semester')
                     ->label('Semester')
                     ->form([
-                        Forms\Components\Select::make('semester_form')
+                        Select::make('semester_form')
                             ->label('Semester')
                             ->options(
                                 Semester::all()->pluck('name', 'id'),
@@ -397,15 +423,15 @@ class OrderResource extends Resource
 
                         return 'Semester: ' . Semester::find($data['semester_form'])->name;
                     }),
-                Tables\Filters\SelectFilter::make('customer_id')
+                SelectFilter::make('customer_id')
                     ->label('Customer')
                     ->options(
                         Customer::all()->pluck('name', 'id'),
                     ),
-                Tables\Filters\Filter::make('type')
+                Filter::make('type')
                     ->label('Tipe')
                     ->form([
-                        Forms\Components\Select::make('type_form')
+                        Select::make('type_form')
                             ->label('Tipe')
                             ->options(
                                 Type::all()->pluck('name', 'id'),
@@ -427,16 +453,16 @@ class OrderResource extends Resource
                         return 'Tipe: ' . Type::find($data['type_form'])->name;
                     }),
             ])
-            ->actions([
-                Tables\Actions\ActionGroup::make([
-                    Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
-                    Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
                 ])->label('Aksi'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\ForceDeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    ForceDeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
@@ -445,20 +471,20 @@ class OrderResource extends Resource
     public static function getRelations(): array
     {
         return [
-            RelationManagers\OrderProductsRelationManager::class,
-            RelationManagers\SpksRelationManager::class,
-            RelationManagers\DeliveryOrdersRelationManager::class,
-            RelationManagers\InvoicesRelationManager::class,
+            OrderProductsRelationManager::class,
+            SpksRelationManager::class,
+            DeliveryOrdersRelationManager::class,
+            InvoicesRelationManager::class,
         ];
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListOrders::route('/'),
-            'create' => Pages\CreateOrder::route('/create'),
-            'view' => Pages\ViewOrder::route('/{record}'),
-            'edit' => Pages\EditOrder::route('/{record}/edit'),
+            'index' => ListOrders::route('/'),
+            'create' => CreateOrder::route('/create'),
+            'view' => ViewOrder::route('/{record}'),
+            'edit' => EditOrder::route('/{record}/edit'),
         ];
     }
 
