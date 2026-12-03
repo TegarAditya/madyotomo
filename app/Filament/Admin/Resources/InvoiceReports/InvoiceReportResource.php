@@ -5,7 +5,7 @@ namespace App\Filament\Admin\Resources\InvoiceReports;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Fieldset;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Forms\Components\Hidden;
@@ -56,10 +56,10 @@ class InvoiceReportResource extends Resource
                             ->columnSpanFull()
                             ->label('Nomor Dokumen')
                             ->schema([
-                                Placeholder::make('document_number_create')
+                                TextEntry::make('document_number_create')
                                     ->hiddenLabel()
                                     ->visibleOn('create')
-                                    ->content(function (Get $get, Set $set) {
+                                    ->state(function (Get $get, Set $set) {
                                         if ($get('entry_date') && $get('customer_id')) {
                                             $document_number = (new static)->getInvoiceReportNumber($get('entry_date'), $get('customer_id'));
 
@@ -70,10 +70,10 @@ class InvoiceReportResource extends Resource
 
                                         return 'Lengkapi kolom di bawah ini';
                                     }),
-                                Placeholder::make('document_number_view')
+                                TextEntry::make('document_number_view')
                                     ->hiddenLabel()
                                     ->hiddenOn('create')
-                                    ->content(fn ($record) => $record->document_number),
+                                    ->state(fn ($record) => $record->document_number),
                                 Hidden::make('document_number'),
                             ]),
                         Fieldset::make()
@@ -81,21 +81,21 @@ class InvoiceReportResource extends Resource
                             ->label('Detail')
                             ->visibleOn('view')
                             ->schema([
-                                Placeholder::make('customer')
+                                TextEntry::make('customer')
                                     ->label('Pelanggan')
-                                    ->content(fn ($record) => $record->customer->name),
-                                Placeholder::make('entry_date')
+                                    ->state(fn ($record) => $record->customer->name),
+                                TextEntry::make('entry_date')
                                     ->label('Tanggal Buat')
-                                    ->content(fn ($record) => $record->entry_date),
-                                Placeholder::make('start_date')
+                                    ->state(fn ($record) => $record->entry_date),
+                                TextEntry::make('start_date')
                                     ->label('Tanggal Awal')
-                                    ->content(fn ($record) => $record->start_date),
-                                Placeholder::make('end_date')
+                                    ->state(fn ($record) => $record->start_date),
+                                TextEntry::make('end_date')
                                     ->label('Tanggal Akhir')
-                                    ->content(fn ($record) => $record->end_date),
-                                Placeholder::make('description')
+                                    ->state(fn ($record) => $record->end_date),
+                                TextEntry::make('description')
                                     ->label('Deskripsi')
-                                    ->content(fn ($record) => $record->description)
+                                    ->state(fn ($record) => $record->description)
                                     ->columnSpanFull(),
                             ]),
                         Fieldset::make()
@@ -132,9 +132,9 @@ class InvoiceReportResource extends Resource
                             ->label('Ringkasan Transaksi')
                             ->columns(3)
                             ->schema([
-                                Placeholder::make('total_quantity')
+                                TextEntry::make('total_quantity')
                                     ->label('Total Jumlah')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         if ($get('start_date') && $get('end_date')) {
                                             $start = $get('start_date');
                                             $end = $get('end_date');
@@ -150,9 +150,9 @@ class InvoiceReportResource extends Resource
 
                                         return 'Data belum lengkap';
                                     }),
-                                Placeholder::make('average_price')
+                                TextEntry::make('average_price')
                                     ->label('Rata-rata (dibulatkan)')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         if ($get('start_date') && $get('end_date')) {
                                             $start = $get('start_date');
                                             $end = $get('end_date');
@@ -166,9 +166,9 @@ class InvoiceReportResource extends Resource
 
                                         return 'Data belum lengkap';
                                     }),
-                                Placeholder::make('total_amount')
+                                TextEntry::make('total_amount')
                                     ->label('Total Transaksi')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         if ($get('start_date') && $get('end_date')) {
                                             $start = $get('start_date');
                                             $end = $get('end_date');
@@ -190,9 +190,9 @@ class InvoiceReportResource extends Resource
                     ->columnSpanFull()
                     ->visibleOn('create')
                     ->schema([
-                        Placeholder::make('invoices')
+                        TextEntry::make('invoices')
                             ->hiddenLabel()
-                            ->content(function (callable $get) {
+                            ->state(function (callable $get) {
                                 $start = $get('start_date');
                                 $end = $get('end_date');
 

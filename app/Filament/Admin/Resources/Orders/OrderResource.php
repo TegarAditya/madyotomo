@@ -6,7 +6,7 @@ use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\DatePicker;
@@ -80,9 +80,9 @@ class OrderResource extends Resource
                                     ->required()
                                     ->columnSpanFull()
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('document_number_ph')
+                                TextEntry::make('document_number_ph')
                                     ->label('Nomor Order')
-                                    ->content(function (Model $record) {
+                                    ->state(function (Model $record) {
                                         return $record->document_number;
                                     })
                                     ->visibleOn(['view']),
@@ -109,9 +109,9 @@ class OrderResource extends Resource
                                     ->required()
                                     ->visibleOn(['create', 'edit'])
                                     ->maxLength(255),
-                                Placeholder::make('proof_number_ph')
+                                TextEntry::make('proof_number_ph')
                                     ->label('Nomor Bukti')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         return $get('proof_number');
                                     })
                                     ->visibleOn(['view']),
@@ -120,9 +120,9 @@ class OrderResource extends Resource
                                     ->required()
                                     ->visibleOn(['create', 'edit'])
                                     ->maxLength(255),
-                                Placeholder::make('name_ph')
+                                TextEntry::make('name_ph')
                                     ->label('Nama Order')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         return $get('name');
                                     })
                                     ->visibleOn(['view']),
@@ -135,9 +135,9 @@ class OrderResource extends Resource
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('customer_ph')
+                                TextEntry::make('customer_ph')
                                     ->label('Customer')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         return new HtmlString('<strong>' . Customer::find($get('customer_id'))->name . '</strong>');
                                     })
                                     ->visibleOn(['view']),
@@ -147,9 +147,9 @@ class OrderResource extends Resource
                                     ->live()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('entry_date_ph')
+                                TextEntry::make('entry_date_ph')
                                     ->label('Tanggal Masuk')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         $dateString = Carbon::parse($get('entry_date'))->translatedFormat('l, j F Y');
 
                                         return new HtmlString('<strong>' . $dateString . '</strong>');
@@ -159,9 +159,9 @@ class OrderResource extends Resource
                                     ->label('Tanggal Deadline')
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('deadline_date_ph')
+                                TextEntry::make('deadline_date_ph')
                                     ->label('Tanggal Deadline')
-                                    ->content(function ($get) {
+                                    ->state(function ($get) {
                                         $dateString = Carbon::parse($get('deadline_date'))->translatedFormat('l, j F Y');
 
                                         return new HtmlString('<strong>' . $dateString . '</strong>');
@@ -175,9 +175,9 @@ class OrderResource extends Resource
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('paper_ph')
+                                TextEntry::make('paper_ph')
                                     ->label('Kertas')
-                                    ->content(fn($get) => Paper::find($get('paper_id'))->name)
+                                    ->state(fn($get) => Paper::find($get('paper_id'))->name)
                                     ->visibleOn(['view']),
                                 Select::make('paper_config')
                                     ->label('Paper Config')
@@ -187,27 +187,27 @@ class OrderResource extends Resource
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('paper_config_ph')
+                                TextEntry::make('paper_config_ph')
                                     ->label('Paper Config')
-                                    ->content(fn($get) => $get('paper_config'))
+                                    ->state(fn($get) => $get('paper_config'))
                                     ->visibleOn(['view']),
                                 TextInput::make('finished_size')
                                     ->label('Ukuran Jadi')
                                     ->required()
                                     ->suffix('cm')
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('finished_size_ph')
+                                TextEntry::make('finished_size_ph')
                                     ->label('Ukuran Jadi')
-                                    ->content(fn($get) => $get('finished_size'))
+                                    ->state(fn($get) => $get('finished_size'))
                                     ->visibleOn(['view']),
                                 TextInput::make('material_size')
                                     ->label('Ukuran Bahan')
                                     ->required()
                                     ->suffix('cm')
                                     ->visibleOn(['create', 'edit']),
-                                Placeholder::make('material_size_ph')
+                                TextEntry::make('material_size_ph')
                                     ->label('Ukuran Bahan')
-                                    ->content(fn($get) => $get('material_size'))
+                                    ->state(fn($get) => $get('material_size'))
                                     ->visibleOn(['view']),
                             ]),
                         Tab::make('Tambah Produk')
@@ -297,8 +297,8 @@ class OrderResource extends Resource
                                     ->columnSpanFull()
                                     ->heading()
                                     ->schema([
-                                        Placeholder::make('total')
-                                            ->content(function ($get) {
+                                        TextEntry::make('total')
+                                            ->state(function ($get) {
                                                 $total = collect($get('order_products'))->pluck('quantity')->map(function ($quantity) {
                                                     return intval($quantity);
                                                 })->sum();
@@ -318,7 +318,7 @@ class OrderResource extends Resource
             ->state(fn (array $records): array => Order::resolveStatusesForOrders($records));
 
         return $table
-            ->deferLoading()
+            ->lazyLoaded()
             ->columns([
                 TextColumn::make('document_number')
                     ->label('Nomor Order')

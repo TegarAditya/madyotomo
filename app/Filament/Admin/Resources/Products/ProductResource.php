@@ -5,7 +5,7 @@ namespace App\Filament\Admin\Resources\Products;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Forms\Components\Hidden;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
@@ -144,9 +144,9 @@ class ProductResource extends Resource
                     ->columns(1)
                     ->hiddenOn(['view'])
                     ->schema([
-                        Placeholder::make('name')
+                        TextEntry::make('name')
                             ->label('Nama Produk')
-                            ->content(function (callable $set, $get) {
+                            ->state(function (callable $set, $get) {
                                 $semester_id = $get('semester_id');
                                 $curriculum_id = $get('curriculum_id');
                                 $education_level_id = $get('education_level_id');
@@ -182,40 +182,40 @@ class ProductResource extends Resource
                     ->columns(2)
                     ->visibleOn(['view'])
                     ->schema([
-                        Placeholder::make('code')
+                        TextEntry::make('code')
                             ->label('Kode MMJ')
                             ->inlineLabel()
-                            ->content(function (Product $record) {
+                            ->state(function (Product $record) {
                                 return $record->code;
                             }),
-                        Placeholder::make('education_subject')
+                        TextEntry::make('education_subject')
                             ->label('Mata Pelajaran')
                             ->inlineLabel()
-                            ->content(function (Product $record) {
+                            ->state(function (Product $record) {
                                 return $record->educationSubject->name;
                             }),
-                        Placeholder::make('education_grade')
+                        TextEntry::make('education_grade')
                             ->label('Jenjang Kelas')
                             ->inlineLabel()
-                            ->content(function (Product $record) {
+                            ->state(function (Product $record) {
                                 return $record->educationLevel->name . ' - ' . $record->educationClass->name;
                             }),
-                        Placeholder::make('curriculum')
+                        TextEntry::make('curriculum')
                             ->label('Kurikulum')
                             ->inlineLabel()
-                            ->content(function (Product $record) {
+                            ->state(function (Product $record) {
                                 return $record->curriculum->name;
                             }),
-                        Placeholder::make('semester')
+                        TextEntry::make('semester')
                             ->label('Semester')
                             ->inlineLabel()
-                            ->content(function (Product $record) {
+                            ->state(function (Product $record) {
                                 return $record->semester->name;
                             }),
-                        Placeholder::make('type')
+                        TextEntry::make('type')
                             ->label('Tipe')
                             ->inlineLabel()
-                            ->content(function (Product $record) {
+                            ->state(function (Product $record) {
                                 return $record->type->name;
                             }),
                     ]),
@@ -309,7 +309,7 @@ class ProductResource extends Resource
                     ->exporter(ProductExporter::class),
             ])
             ->defaultSort('created_at', 'desc')
-            ->deferLoading();
+            ->lazyLoaded();
     }
 
     protected function getProductCode($product): string
