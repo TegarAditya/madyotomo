@@ -68,7 +68,7 @@ class ProductResource extends Resource
                                 'md' => 2,
                                 'sm' => 1,
                             ])
-                            ->reactive()
+                            ->live()
                             ->required(),
                         Forms\Components\Select::make('curriculum_id')
                             ->label('Kurikulum')
@@ -77,7 +77,7 @@ class ProductResource extends Resource
                                 Curriculum::all()->pluck('name', 'id'),
                             )
                             ->default(fn () => session('product_form.curriculum_id') ?? static::$lastProduct?->curriculum_id)
-                            ->reactive()
+                            ->live()
                             ->required(),
                         Forms\Components\Select::make('education_level_id')
                             ->label('Jenjang')
@@ -86,7 +86,7 @@ class ProductResource extends Resource
                                 EducationLevel::all()->pluck('name', 'id')
                             )
                             ->default(fn () => session('product_form.education_level_id') ?? static::$lastProduct?->education_level_id)
-                            ->reactive()
+                            ->live()
                             ->required(),
                         Forms\Components\Select::make('education_subject_id')
                             ->label('Mata Pelajaran')
@@ -99,7 +99,7 @@ class ProductResource extends Resource
                             ->options(
                                 EducationSubject::all()->pluck('name', 'id')
                             )
-                            ->reactive()
+                            ->live()
                             ->required(),
                         Forms\Components\Select::make('education_class_id')
                             ->label('Kelas')
@@ -108,12 +108,12 @@ class ProductResource extends Resource
                                 EducationClass::all()->pluck('name', 'id')
                             )
                             ->default(fn () => session('product_form.education_class_id') ?? static::$lastProduct?->education_class_id)
-                            ->reactive()
+                            ->live()
                             ->required(),
                         Forms\Components\Select::make('type_id')
                             ->name('Type')
                             ->searchable()
-                            ->reactive()
+                            ->live()
                             ->options(
                                 Type::all()->pluck('name', 'id'),
                             )

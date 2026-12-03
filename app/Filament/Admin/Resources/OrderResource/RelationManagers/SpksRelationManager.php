@@ -69,7 +69,7 @@ class SpksRelationManager extends RelationManager
                     }),
                 Forms\Components\Hidden::make('report_number'),
                 Forms\Components\DatePicker::make('entry_date')
-                    ->reactive()
+                    ->live()
                     ->default((new DateTime)->format('Y-m-d'))
                     ->required(),
                 Forms\Components\DatePicker::make('deadline_date')
@@ -116,7 +116,7 @@ class SpksRelationManager extends RelationManager
                                     })
                             )
                             ->columnSpan(2)
-                            ->reactive()
+                            ->live()
                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                             ->required(),
                         Forms\Components\Placeholder::make('quantity_ph')

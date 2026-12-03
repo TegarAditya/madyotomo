@@ -27,7 +27,7 @@ class ProductsRelationManager extends RelationManager
                         Semester::all()->pluck('name', 'id'),
                     )
                     ->dehydrated(false)
-                    ->reactive()
+                    ->live()
                     ->required(),
                 Forms\Components\Select::make('curriculum_id')
                     ->label('Kurikulum')
@@ -36,7 +36,7 @@ class ProductsRelationManager extends RelationManager
                         Curriculum::all()->pluck('name', 'id'),
                     )
                     ->dehydrated(false)
-                    ->reactive()
+                    ->live()
                     ->required(),
                 Forms\Components\Select::make('education_level_id')
                     ->label('Jenjang')
@@ -45,12 +45,12 @@ class ProductsRelationManager extends RelationManager
                         EducationLevel::all()->pluck('name', 'id')
                     )
                     ->dehydrated(false)
-                    ->reactive()
+                    ->live()
                     ->required(),
                 Forms\Components\Select::make('type_id')
                     ->name('Type')
                     ->searchable()
-                    ->reactive()
+                    ->live()
                     ->options(
                         Type::all()->pluck('name', 'id'),
                     )

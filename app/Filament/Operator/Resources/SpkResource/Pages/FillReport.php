@@ -185,7 +185,7 @@ class FillReport extends Page implements HasForms, HasInfolists
                                                 });
                                         }
                                     )
-                                    ->reactive()
+                                    ->live()
                                     ->required(),
                                 Forms\Components\Select::make('machine_id')
                                     ->label('Mesin')
@@ -333,11 +333,6 @@ class FillReport extends Page implements HasForms, HasInfolists
             ->success()
             ->title(__('filament-panels::resources/pages/edit-record.notifications.saved.title'))
             ->send();
-    }
-
-    public function create(): void
-    {
-        dd($this->data);
     }
 
     public static function canAccess(array $parameters = []): bool

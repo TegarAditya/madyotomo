@@ -92,7 +92,7 @@ class DeliveryOrdersRelationManager extends RelationManager
                                     ])
                                     ->toArray();
                             })
-                            ->reactive()
+                            ->live()
                             ->afterStateUpdated(function ($set, $get) {
                                 $quantity = OrderProduct::query()
                                     ->where('id', $get('order_product_id'))

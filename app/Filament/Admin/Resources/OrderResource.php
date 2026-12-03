@@ -106,7 +106,7 @@ class OrderResource extends Resource
                                     ->options(
                                         Customer::all()->pluck('name', 'id'),
                                     )
-                                    ->reactive()
+                                    ->live()
                                     ->searchable()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
@@ -119,7 +119,7 @@ class OrderResource extends Resource
                                 Forms\Components\DatePicker::make('entry_date')
                                     ->label('Tanggal Masuk')
                                     ->default((new DateTime)->format('Y-m-d H:i:s'))
-                                    ->reactive()
+                                    ->live()
                                     ->required()
                                     ->visibleOn(['create', 'edit']),
                                 Forms\Components\Placeholder::make('entry_date_ph')
@@ -198,7 +198,7 @@ class OrderResource extends Resource
                                                 Semester::all()->pluck('name', 'id'),
                                             )
                                             ->dehydrated(false)
-                                            ->reactive(),
+                                            ->live(),
                                         Forms\Components\Select::make('curriculum_id')
                                             ->label('Kurikulum')
                                             ->searchable()
@@ -206,7 +206,7 @@ class OrderResource extends Resource
                                                 Curriculum::all()->pluck('name', 'id'),
                                             )
                                             ->dehydrated(false)
-                                            ->reactive(),
+                                            ->live(),
                                         Forms\Components\Select::make('education_level_id')
                                             ->label('Jenjang')
                                             ->searchable()
@@ -214,11 +214,11 @@ class OrderResource extends Resource
                                                 EducationLevel::all()->pluck('name', 'id')
                                             )
                                             ->dehydrated(false)
-                                            ->reactive(),
+                                            ->live(),
                                         Forms\Components\Select::make('type_id')
                                             ->name('Type')
                                             ->searchable()
-                                            ->reactive()
+                                            ->live()
                                             ->options(
                                                 Type::all()->pluck('name', 'id'),
                                             )
@@ -260,7 +260,7 @@ class OrderResource extends Resource
                                         Forms\Components\TextInput::make('quantity')
                                             ->label('Oplah')
                                             ->required()
-                                            ->reactive()
+                                            ->live()
                                             ->integer()
                                             ->default(1),
                                     ])

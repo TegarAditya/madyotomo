@@ -75,7 +75,7 @@ class AdminPanelProvider extends PanelProvider
                         navigationGroup: 'Settings', // Sets the navigation group for the My Profile page (default = null)
                         hasAvatars: true, // Enables the avatar upload form component (default = false)
                     )
-                    ->avatarUploadComponent(fn ($fileUpload) => $fileUpload)
+                    ->avatarUploadComponent(fn ($fileUpload) => $fileUpload->disk('public')->visibility('public'))
                     ->enableTwoFactorAuthentication(
                         force: false, // force the user to enable 2FA before they can use the application (default = false)
                     ),
