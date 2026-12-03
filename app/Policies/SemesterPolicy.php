@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Semester;
-use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class SemesterPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_semester');
+        return $authUser->can('ViewAny:Semester');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Semester $semester): bool
+    public function view(AuthUser $authUser, Semester $semester): bool
     {
-        return $user->can('view_semester');
+        return $authUser->can('View:Semester');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_semester');
+        return $authUser->can('Create:Semester');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Semester $semester): bool
+    public function update(AuthUser $authUser, Semester $semester): bool
     {
-        return $user->can('update_semester');
+        return $authUser->can('Update:Semester');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Semester $semester): bool
+    public function delete(AuthUser $authUser, Semester $semester): bool
     {
-        return $user->can('delete_semester');
+        return $authUser->can('Delete:Semester');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_semester');
+        return $authUser->can('DeleteAny:Semester');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, Semester $semester): bool
+    public function restore(AuthUser $authUser, Semester $semester): bool
     {
-        return $user->can('force_delete_semester');
+        return $authUser->can('Restore:Semester');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, Semester $semester): bool
     {
-        return $user->can('force_delete_any_semester');
+        return $authUser->can('ForceDelete:Semester');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, Semester $semester): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_semester');
+        return $authUser->can('ForceDeleteAny:Semester');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_semester');
+        return $authUser->can('RestoreAny:Semester');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Semester $semester): bool
+    public function replicate(AuthUser $authUser, Semester $semester): bool
     {
-        return $user->can('replicate_semester');
+        return $authUser->can('Replicate:Semester');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_semester');
+        return $authUser->can('Reorder:Semester');
     }
+
 }

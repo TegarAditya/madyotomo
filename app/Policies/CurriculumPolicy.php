@@ -1,108 +1,75 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Curriculum;
-use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class CurriculumPolicy
 {
     use HandlesAuthorization;
-
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    
+    public function viewAny(AuthUser $authUser): bool
     {
-        return $user->can('view_any_curriculum');
+        return $authUser->can('ViewAny:Curriculum');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Curriculum $curriculum): bool
+    public function view(AuthUser $authUser, Curriculum $curriculum): bool
     {
-        return $user->can('view_curriculum');
+        return $authUser->can('View:Curriculum');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
+    public function create(AuthUser $authUser): bool
     {
-        return $user->can('create_curriculum');
+        return $authUser->can('Create:Curriculum');
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Curriculum $curriculum): bool
+    public function update(AuthUser $authUser, Curriculum $curriculum): bool
     {
-        return $user->can('update_curriculum');
+        return $authUser->can('Update:Curriculum');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Curriculum $curriculum): bool
+    public function delete(AuthUser $authUser, Curriculum $curriculum): bool
     {
-        return $user->can('delete_curriculum');
+        return $authUser->can('Delete:Curriculum');
     }
 
-    /**
-     * Determine whether the user can bulk delete.
-     */
-    public function deleteAny(User $user): bool
+    public function deleteAny(AuthUser $authUser): bool
     {
-        return $user->can('delete_any_curriculum');
+        return $authUser->can('DeleteAny:Curriculum');
     }
 
-    /**
-     * Determine whether the user can permanently delete.
-     */
-    public function forceDelete(User $user, Curriculum $curriculum): bool
+    public function restore(AuthUser $authUser, Curriculum $curriculum): bool
     {
-        return $user->can('force_delete_curriculum');
+        return $authUser->can('Restore:Curriculum');
     }
 
-    /**
-     * Determine whether the user can permanently bulk delete.
-     */
-    public function forceDeleteAny(User $user): bool
+    public function forceDelete(AuthUser $authUser, Curriculum $curriculum): bool
     {
-        return $user->can('force_delete_any_curriculum');
+        return $authUser->can('ForceDelete:Curriculum');
     }
 
-    /**
-     * Determine whether the user can restore.
-     */
-    public function restore(User $user, Curriculum $curriculum): bool
+    public function forceDeleteAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_curriculum');
+        return $authUser->can('ForceDeleteAny:Curriculum');
     }
 
-    /**
-     * Determine whether the user can bulk restore.
-     */
-    public function restoreAny(User $user): bool
+    public function restoreAny(AuthUser $authUser): bool
     {
-        return $user->can('restore_any_curriculum');
+        return $authUser->can('RestoreAny:Curriculum');
     }
 
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Curriculum $curriculum): bool
+    public function replicate(AuthUser $authUser, Curriculum $curriculum): bool
     {
-        return $user->can('replicate_curriculum');
+        return $authUser->can('Replicate:Curriculum');
     }
 
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
+    public function reorder(AuthUser $authUser): bool
     {
-        return $user->can('reorder_curriculum');
+        return $authUser->can('Reorder:Curriculum');
     }
+
 }
