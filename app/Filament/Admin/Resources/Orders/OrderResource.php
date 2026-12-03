@@ -43,6 +43,7 @@ use Carbon\Carbon;
 use DateTime;
 use Filament\Forms;
 use Filament\Resources\Resource;
+use Filament\Support\State\LazyLoadedStateGroup;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -313,6 +314,9 @@ class OrderResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $statusGroup = LazyLoadedStateGroup::make('order-statuses')
+            ->state(fn (array $records): array => Order::resolveStatusesForOrders($records));
+
         return $table
             ->deferLoading()
             ->columns([
@@ -342,22 +346,26 @@ class OrderResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
+                    ->lazyLoadedState(
+                        group: $statusGroup,
+                        key: fn (Order $record): string => (string) $record->getKey(),
+                    )
                     ->badge()
-                    ->color(fn(string $state): string => match ($state) {
-                        'Pending' => 'gray',
+                    ->color(fn (?string $state): string => match ($state) {
                         'SPK Dibuat' => 'primary',
                         'Cetak Sebagian' => 'info',
                         'Cetak Semua' => 'success',
                         'Surat Jalan Dibuat' => 'info',
                         'Invoice Dibuat' => 'danger',
+                        default => 'gray',
                     })
-                    ->icon(fn(string $state): string => match ($state) {
-                        'Pending' => 'heroicon-o-clock',
+                    ->icon(fn (?string $state): string => match ($state) {
                         'SPK Dibuat' => 'heroicon-o-cog',
                         'Cetak Sebagian' => 'heroicon-o-printer',
                         'Cetak Semua' => 'heroicon-o-printer',
                         'Surat Jalan Dibuat' => 'heroicon-o-truck',
                         'Invoice Dibuat' => 'heroicon-o-printer',
+                        default => 'heroicon-o-clock',
                     })
                     ->toggleable(),
                 TextColumn::make('paper.name')

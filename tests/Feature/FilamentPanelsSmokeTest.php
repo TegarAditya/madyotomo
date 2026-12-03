@@ -2,7 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Admin\Resources\Orders\OrderResource;
+use App\Filament\Admin\Resources\Orders\Pages\ListOrders;
+use App\Models\Order;
 use Filament\Facades\Filament;
+use Filament\Support\State\LazyLoadedStateGroup;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Tests\TestCase;
 
 class FilamentPanelsSmokeTest extends TestCase
@@ -37,5 +43,40 @@ class FilamentPanelsSmokeTest extends TestCase
     public function test_operator_login_page_returns_successful_response(): void
     {
         $this->get('/operator/login')->assertStatus(200);
+    }
+
+    public function test_order_status_column_uses_lazy_loaded_state(): void
+    {
+        $table = OrderResource::table(Table::make(new ListOrders));
+        $statusColumn = $table->getColumn('status');
+
+        $this->assertNotNull($statusColumn);
+        $this->assertTrue($statusColumn->isStateLazyLoaded());
+
+        $group = $statusColumn->getLazyLoadedStateGroup();
+        $this->assertInstanceOf(LazyLoadedStateGroup::class, $group);
+        $this->assertSame('order-statuses', $group->getName($statusColumn));
+        $this->assertSame(
+            '42',
+            $statusColumn->record((new Order)->forceFill(['id' => 42]))->getLazyLoadedStateKey(),
+        );
+    }
+
+    public function test_order_status_accessor_handles_count_attributes_cleanly(): void
+    {
+        $this->assertSame([], Order::resolveStatusesForOrders([]));
+        $invoiced = (new Order)->forceFill(['invoices_count' => 1, 'delivery_orders_count' => 0, 'spks_count' => 0]);
+        $this->assertSame('Invoice Dibuat', $invoiced->status);
+
+        $delivered = (new Order)->forceFill(['invoices_count' => 0, 'delivery_orders_count' => 1, 'spks_count' => 0]);
+        $this->assertSame('Surat Jalan Dibuat', $delivered->status);
+
+        $spkCreated = (new Order)->forceFill(['invoices_count' => 0, 'delivery_orders_count' => 0, 'spks_count' => 1]);
+        $spkCreated->setRelation('orderProducts', new EloquentCollection);
+        $this->assertSame('SPK Dibuat', $spkCreated->status);
+
+        $pending = (new Order)->forceFill(['invoices_count' => 0, 'delivery_orders_count' => 0, 'spks_count' => 0]);
+        $pending->setRelation('orderProducts', new EloquentCollection);
+        $this->assertSame('Pending', $pending->status);
     }
 }
