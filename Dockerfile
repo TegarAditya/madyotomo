@@ -31,7 +31,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-COPY vite.config.js postcss.config.js ./
+COPY vite.config.js ./
 
 RUN npm ci --silent
 

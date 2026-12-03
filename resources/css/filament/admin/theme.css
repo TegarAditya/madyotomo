@@ -1,0 +1,9 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/Admin/**/*';
+@source '../../../../app/Filament/Auth/**/*';
+@source '../../../../resources/views/filament/admin/**/*';
+@source '../../../../vendor/awcodes/light-switch/resources/**/*';
+@source '../../../../vendor/jeffgreco13/filament-breezy/resources/**/*';
+@source '../../../../vendor/stechstudio/filament-impersonate/resources/**/*';
+@source '../../../../vendor/tomatophp/filament-users/resources/**/*';

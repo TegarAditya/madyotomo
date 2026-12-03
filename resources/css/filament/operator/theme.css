@@ -1,3 +1,5 @@
-@import '/vendor/filament/filament/resources/css/theme.css';
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
 
-@config 'tailwind.config.js';
+@source '../../../../app/Filament/Operator/**/*';
+@source '../../../../resources/views/filament/operator/**/*';
+@source '../../../../vendor/awcodes/light-switch/resources/**/*';
