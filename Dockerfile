@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:php8.3-alpine AS php-vendor
+FROM dunglas/frankenphp:php8.4-alpine AS php-vendor
 WORKDIR /app
 
 RUN install-php-extensions \
@@ -31,7 +31,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-COPY vite.config.js postcss.config.js ./
+COPY vite.config.js ./
 
 RUN npm ci --silent
 
@@ -42,7 +42,7 @@ COPY --from=php-vendor /app/vendor ./vendor
 
 RUN npm run build
 
-FROM dunglas/frankenphp:php8.3-alpine
+FROM dunglas/frankenphp:php8.4-alpine
 
 RUN install-php-extensions \
     ctype \
