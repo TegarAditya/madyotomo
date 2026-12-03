@@ -19,6 +19,8 @@ class OrderProductsRelationManager extends RelationManager
 {
     protected static string $relationship = 'order_products';
 
+    protected static ?string $title = 'Daftar Produk';
+
     public function form(Schema $schema): Schema
     {
         return $schema
