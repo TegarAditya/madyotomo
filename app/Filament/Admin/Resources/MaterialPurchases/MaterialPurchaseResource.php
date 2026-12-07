@@ -10,7 +10,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\ToggleButtons;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Forms\Components\RichEditor;
 use App\Models\MaterialPurchaseItem;
 use Filament\Schemas\Components\Utilities\Get;
@@ -91,29 +91,29 @@ class MaterialPurchaseResource extends Resource
                                     ->columnSpanFull()
                                     ->label('Data Pembelian')
                                     ->schema([
-                                        Placeholder::make('material_supplier_id')
+                                        TextEntry::make('material_supplier_id')
                                             ->label('Supplier')
-                                            ->content(fn (MaterialPurchase $record) => $record->materialSupplier->name),
-                                        Placeholder::make('proof_number')
+                                            ->state(fn (MaterialPurchase $record) => $record->materialSupplier->name),
+                                        TextEntry::make('proof_number')
                                             ->label('Nomor Faktur')
-                                            ->content(fn (MaterialPurchase $record) => $record->proof_number),
-                                        Placeholder::make('purchase_date')
+                                            ->state(fn (MaterialPurchase $record) => $record->proof_number),
+                                        TextEntry::make('purchase_date')
                                             ->label('Tanggal Pembelian')
-                                            ->content(fn (MaterialPurchase $record) => $record->purchase_date),
-                                        Placeholder::make('paid_off_date')
+                                            ->state(fn (MaterialPurchase $record) => $record->purchase_date),
+                                        TextEntry::make('paid_off_date')
                                             ->label('Tanggal Pelunasan')
-                                            ->content(fn (MaterialPurchase $record) => $record->paid_off_date ?? '-'),
+                                            ->state(fn (MaterialPurchase $record) => $record->paid_off_date ?? '-'),
                                     ])
                                     ->visibleOn('view'),
                                 Fieldset::make()
                                     ->columnSpanFull()
                                     ->label('Catatan Pelunasan')
                                     ->schema([
-                                        Placeholder::make('notes_ph')
+                                        TextEntry::make('notes_ph')
                                             ->hiddenLabel()
                                             ->hidden(fn ($get) => $get('is_paid'))
                                             ->hiddenOn('view')
-                                            ->content(function (MaterialPurchase $record) {
+                                            ->state(function (MaterialPurchase $record) {
                                                 if (! $record->is_paid) {
                                                     return 'Catatan pelunasan akan muncul setelah Anda memilih "Sudah" pada pilihan "Lunas?" di atas.';
                                                 }
@@ -121,10 +121,10 @@ class MaterialPurchaseResource extends Resource
                                                 return new HtmlString($record->notes ?? '-');
                                             })
                                             ->columnSpanFull(),
-                                        Placeholder::make('paid_notes')
+                                        TextEntry::make('paid_notes')
                                             ->hiddenLabel()
                                             ->visibleOn('view')
-                                            ->content(function (MaterialPurchase $record) {
+                                            ->state(function (MaterialPurchase $record) {
                                                 return new HtmlString($record->notes ?? '-');
                                             })
                                             ->columnSpanFull(),
@@ -167,9 +167,9 @@ class MaterialPurchaseResource extends Resource
                                             ->required()
                                             ->numeric()
                                             ->live(),
-                                        Placeholder::make('total')
+                                        TextEntry::make('total')
                                             ->label('Total')
-                                            ->content(function (Get $get) {
+                                            ->state(function (Get $get) {
                                                 $quantity = intval($get('quantity')) ?? 0;
                                                 $price = intval($get('price')) ?? 0;
                                                 $total = $quantity * $price;

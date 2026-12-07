@@ -3,7 +3,7 @@
 namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
 use Filament\Schemas\Schema;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\DatePicker;
@@ -46,10 +46,10 @@ class SpksRelationManager extends RelationManager
     {
         return $schema
             ->components([
-                Placeholder::make('document_number_ph')
+                TextEntry::make('document_number_ph')
                     ->label('Nomor SPK')
                     ->visibleOn(['create'])
-                    ->content(function (callable $set, $get) {
+                    ->state(function (callable $set, $get) {
 
                         $nomor_order = $this->getOwnerRecord()->document_number;
                         $nomor = substr($nomor_order, 0, strpos($nomor_order, '/'));
@@ -80,9 +80,9 @@ class SpksRelationManager extends RelationManager
                     ->visibleOn(['create']),
                 TextInput::make('document_number')
                     ->visibleOn(['edit']),
-                Placeholder::make('report_number_ph')
+                TextEntry::make('report_number_ph')
                     ->label('Nomor Laporan')
-                    ->content(function ($get) {
+                    ->state(function ($get) {
                         return $get('report_number');
                     }),
                 Hidden::make('report_number'),
@@ -137,9 +137,9 @@ class SpksRelationManager extends RelationManager
                             ->live()
                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
                             ->required(),
-                        Placeholder::make('quantity_ph')
+                        TextEntry::make('quantity_ph')
                             ->label('Jumlah InSheet')
-                            ->content(function ($get, $set) {
+                            ->state(function ($get, $set) {
                                 if ($get('order_products') !== null) {
                                     $products = $get('order_products');
 

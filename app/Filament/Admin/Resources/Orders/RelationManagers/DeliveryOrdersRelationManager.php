@@ -3,7 +3,7 @@
 namespace App\Filament\Admin\Resources\Orders\RelationManagers;
 
 use Filament\Schemas\Schema;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\DatePicker;
@@ -40,9 +40,9 @@ class DeliveryOrdersRelationManager extends RelationManager
     {
         return $schema
             ->components([
-                Placeholder::make('document_number_ph')
+                TextEntry::make('document_number_ph')
                     ->label('Nomor SPK')
-                    ->content(function (callable $set, $get) {
+                    ->state(function (callable $set, $get) {
                         $customer = $this->getOwnerRecord()->customer->code;
 
                         $latestOrder = DeliveryOrder::orderBy('created_at', 'desc')->first()->document_number ?? null;
