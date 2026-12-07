@@ -47,18 +47,15 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->navigationGroups([
                 NavigationGroup::make()
-                    ->label('Master Data')
-                    ->collapsed(),
+                    ->label('Master Data'),
                 NavigationGroup::make()
-                    ->label('Master Produksi')
-                    ->collapsed(),
+                    ->label('Master Produksi'),
                 NavigationGroup::make()
                     ->label('Master Order'),
                 NavigationGroup::make()
                     ->label(fn () => config('filament-users.group')),
                 NavigationGroup::make()
-                    ->label(fn () => __('filament-shield::filament-shield.nav.group'))
-                    ->collapsed(),
+                    ->label(fn () => __('filament-shield::filament-shield.nav.group')),
             ])
             ->discoverClusters(in: app_path('Filament/Admin/Clusters'), for: 'App\\Filament\\Admin\\Clusters')
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
