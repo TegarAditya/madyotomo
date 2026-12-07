@@ -8,7 +8,10 @@ use App\Filament\Admin\Resources\Products\Pages\ManageProducts;
 use App\Filament\Admin\Resources\Products\ProductResource;
 use App\Models\Order;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Hidden;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Navigation\NavigationGroup;
+use Filament\Schemas\Schema;
 use Filament\Support\State\LazyLoadedStateGroup;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -97,5 +100,46 @@ class FilamentPanelsSmokeTest extends TestCase
         $pending = (new Order)->forceFill(['invoices_count' => 0, 'delivery_orders_count' => 0, 'spks_count' => 0]);
         $pending->setRelation('orderProducts', new EloquentCollection);
         $this->assertSame('Pending', $pending->status);
+    }
+
+    public function test_product_form_populates_and_dehydrates_generated_name(): void
+    {
+        $livewire = new ManageProducts;
+        $livewire->mountedActions = [['name' => 'create', 'data' => []]];
+
+        $schema = ProductResource::form(
+            Schema::make($livewire)
+                ->statePath('mountedActions.0.data')
+                ->operation('create'),
+        );
+
+        $schema->fill();
+
+        $components = $schema->getFlatComponents(withHidden: true);
+
+        $this->assertArrayHasKey('name_preview', $components);
+        $this->assertInstanceOf(TextEntry::class, $components['name_preview']);
+        $this->assertArrayHasKey('name', $components);
+        $this->assertInstanceOf(Hidden::class, $components['name']);
+
+        $filledName = $livewire->mountedActions[0]['data']['name'];
+        $this->assertIsString($filledName);
+        $this->assertNotSame('', $filledName);
+        $this->assertStringContainsString('KURIKULUM', $filledName);
+
+        /** @var Hidden $hiddenName */
+        $hiddenName = $components['name'];
+
+        $livewire->mountedActions[0]['data']['name'] = null;
+        $this->assertSame($filledName, $hiddenName->mutateStateForValidation(null));
+
+        $dehydratedState = [
+            'mountedActions' => [
+                ['data' => $livewire->mountedActions[0]['data']],
+            ],
+        ];
+        $schema->dehydrateState($dehydratedState);
+
+        $this->assertSame($filledName, $dehydratedState['mountedActions'][0]['data']['name']);
     }
 }

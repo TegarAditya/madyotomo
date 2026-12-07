@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\Products;
 
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\Select;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Forms\Components\Hidden;
@@ -144,34 +145,13 @@ class ProductResource extends Resource
                     ->columns(1)
                     ->hiddenOn(['view'])
                     ->schema([
-                        TextEntry::make('name')
+                        TextEntry::make('name_preview')
                             ->label('Nama Produk')
-                            ->state(function (callable $set, $get) {
-                                $semester_id = $get('semester_id');
-                                $curriculum_id = $get('curriculum_id');
-                                $education_level_id = $get('education_level_id');
-                                $type_id = $get('type_id');
-
-                                $semester = Semester::find($semester_id)->name ?? '-';
-                                $semesterCode = Semester::find($semester_id)->code ?? '-';
-                                $curriculum = Curriculum::find($curriculum_id)->name ?? '-';
-                                $curriculumCode = Curriculum::find($curriculum_id)->code ?? '-';
-                                $level = EducationLevel::find($education_level_id)->name ?? '-';
-                                $levelCode = EducationLevel::find($education_level_id)->code ?? '-';
-                                $class = EducationClass::find($get('education_class_id'))->name ?? '-';
-                                $classCode = EducationClass::find($get('education_class_id'))->code ?? '-';
-                                $subject = EducationSubject::find($get('education_subject_id'))->name ?? '-';
-                                $subjectCode = EducationSubject::find($get('education_subject_id'))->code ?? '-';
-                                $type = Type::find($type_id)->name ?? '-';
-                                $typeCode = Type::find($type_id)->code ?? '-';
-
-                                $productName = "{$level} - KELAS {$class} - {$subject} - KURIKULUM {$curriculum} - {$semester} - ({$type})  |  C-{$levelCode}{$curriculumCode}{$subjectCode}{$classCode}{$semesterCode}/{$typeCode}";
-
-                                $set('name', $productName);
-
-                                return $productName;
-                            }),
+                            ->state(fn (Get $get): string => static::generateProductName($get)),
                         Hidden::make('name')
+                            ->default(fn (Get $get): string => static::generateProductName($get))
+                            ->mutateStateForValidationUsing(fn (Get $get): string => static::generateProductName($get))
+                            ->dehydrateStateUsing(fn (Get $get): string => static::generateProductName($get))
                             ->unique(ignoreRecord: true)
                             ->validationMessages([
                                 'unique' => 'The product has already been registered.',
@@ -310,6 +290,32 @@ class ProductResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->lazyLoaded();
+    }
+
+    protected static function generateProductName(Get $get): string
+    {
+        $semester = ($semesterId = $get('semester_id')) ? Semester::find($semesterId) : null;
+        $curriculum = ($curriculumId = $get('curriculum_id')) ? Curriculum::find($curriculumId) : null;
+        $level = ($educationLevelId = $get('education_level_id')) ? EducationLevel::find($educationLevelId) : null;
+        $class = ($educationClassId = $get('education_class_id')) ? EducationClass::find($educationClassId) : null;
+        $subject = ($educationSubjectId = $get('education_subject_id')) ? EducationSubject::find($educationSubjectId) : null;
+        $type = ($typeId = $get('type_id')) ? Type::find($typeId) : null;
+
+        $levelName = $level->name ?? '-';
+        $className = $class->name ?? '-';
+        $subjectName = $subject->name ?? '-';
+        $curriculumName = $curriculum->name ?? '-';
+        $semesterName = $semester->name ?? '-';
+        $typeName = $type->name ?? '-';
+
+        $levelCode = $level->code ?? '-';
+        $curriculumCode = $curriculum->code ?? '-';
+        $subjectCode = $subject->code ?? '-';
+        $classCode = $class->code ?? '-';
+        $semesterCode = $semester->code ?? '-';
+        $typeCode = $type->code ?? '-';
+
+        return "{$levelName} - KELAS {$className} - {$subjectName} - KURIKULUM {$curriculumName} - {$semesterName} - ({$typeName})  |  C-{$levelCode}{$curriculumCode}{$subjectCode}{$classCode}{$semesterCode}/{$typeCode}";
     }
 
     protected function getProductCode($product): string
