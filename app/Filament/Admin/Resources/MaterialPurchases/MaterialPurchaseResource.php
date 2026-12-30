@@ -91,18 +91,18 @@ class MaterialPurchaseResource extends Resource
                                     ->columnSpanFull()
                                     ->label('Data Pembelian')
                                     ->schema([
-                                        TextEntry::make('material_supplier_id')
+                                        TextEntry::make('material_supplier_view')
                                             ->label('Supplier')
-                                            ->state(fn (MaterialPurchase $record) => $record->materialSupplier->name),
-                                        TextEntry::make('proof_number')
+                                            ->state(fn (?MaterialPurchase $record) => $record?->materialSupplier?->name),
+                                        TextEntry::make('proof_number_view')
                                             ->label('Nomor Faktur')
-                                            ->state(fn (MaterialPurchase $record) => $record->proof_number),
-                                        TextEntry::make('purchase_date')
+                                            ->state(fn (?MaterialPurchase $record) => $record?->proof_number),
+                                        TextEntry::make('purchase_date_view')
                                             ->label('Tanggal Pembelian')
-                                            ->state(fn (MaterialPurchase $record) => $record->purchase_date),
-                                        TextEntry::make('paid_off_date')
+                                            ->state(fn (?MaterialPurchase $record) => $record?->purchase_date),
+                                        TextEntry::make('paid_off_date_view')
                                             ->label('Tanggal Pelunasan')
-                                            ->state(fn (MaterialPurchase $record) => $record->paid_off_date ?? '-'),
+                                            ->state(fn (?MaterialPurchase $record) => $record->paid_off_date ?? '-'),
                                     ])
                                     ->visibleOn('view'),
                                 Fieldset::make()
@@ -113,8 +113,8 @@ class MaterialPurchaseResource extends Resource
                                             ->hiddenLabel()
                                             ->hidden(fn ($get) => $get('is_paid'))
                                             ->hiddenOn('view')
-                                            ->state(function (MaterialPurchase $record) {
-                                                if (! $record->is_paid) {
+                                            ->state(function (?MaterialPurchase $record) {
+                                                if (! $record?->is_paid) {
                                                     return 'Catatan pelunasan akan muncul setelah Anda memilih "Sudah" pada pilihan "Lunas?" di atas.';
                                                 }
 
@@ -124,7 +124,7 @@ class MaterialPurchaseResource extends Resource
                                         TextEntry::make('paid_notes')
                                             ->hiddenLabel()
                                             ->visibleOn('view')
-                                            ->state(function (MaterialPurchase $record) {
+                                            ->state(function (?MaterialPurchase $record) {
                                                 return new HtmlString($record->notes ?? '-');
                                             })
                                             ->columnSpanFull(),
