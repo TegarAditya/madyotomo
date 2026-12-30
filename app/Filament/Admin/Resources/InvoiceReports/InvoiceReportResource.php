@@ -73,7 +73,7 @@ class InvoiceReportResource extends Resource
                                 TextEntry::make('document_number_view')
                                     ->hiddenLabel()
                                     ->hiddenOn('create')
-                                    ->state(fn ($record) => $record->document_number),
+                                    ->state(fn ($record) => $record?->document_number),
                                 Hidden::make('document_number'),
                             ]),
                         Fieldset::make()
@@ -81,21 +81,21 @@ class InvoiceReportResource extends Resource
                             ->label('Detail')
                             ->visibleOn('view')
                             ->schema([
-                                TextEntry::make('customer')
+                                TextEntry::make('customer_view')
                                     ->label('Pelanggan')
-                                    ->state(fn ($record) => $record->customer->name),
-                                TextEntry::make('entry_date')
+                                    ->state(fn ($record) => $record?->customer?->name),
+                                TextEntry::make('entry_date_view')
                                     ->label('Tanggal Buat')
-                                    ->state(fn ($record) => $record->entry_date),
-                                TextEntry::make('start_date')
+                                    ->state(fn ($record) => $record?->entry_date),
+                                TextEntry::make('start_date_view')
                                     ->label('Tanggal Awal')
-                                    ->state(fn ($record) => $record->start_date),
-                                TextEntry::make('end_date')
+                                    ->state(fn ($record) => $record?->start_date),
+                                TextEntry::make('end_date_view')
                                     ->label('Tanggal Akhir')
-                                    ->state(fn ($record) => $record->end_date),
-                                TextEntry::make('description')
+                                    ->state(fn ($record) => $record?->end_date),
+                                TextEntry::make('description_view')
                                     ->label('Deskripsi')
-                                    ->state(fn ($record) => $record->description)
+                                    ->state(fn ($record) => $record?->description)
                                     ->columnSpanFull(),
                             ]),
                         Fieldset::make()

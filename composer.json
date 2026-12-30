@@ -22,7 +22,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "phpoffice/phpspreadsheet": "^5.0",
-        "stechstudio/filament-impersonate": "^4.0",
+        "stechstudio/filament-impersonate": "^5.7",
         "tomatophp/filament-users": "^5.0"
     },
     "require-dev": {

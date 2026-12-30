@@ -2,12 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Admin\Resources\InvoiceReports\InvoiceReportResource;
+use App\Filament\Admin\Resources\InvoiceReports\Pages\CreateInvoiceReport;
+use App\Filament\Admin\Resources\MaterialPurchases\MaterialPurchaseResource;
+use App\Filament\Admin\Resources\MaterialPurchases\Pages\CreateMaterialPurchase;
 use App\Filament\Admin\Resources\Orders\OrderResource;
 use App\Filament\Admin\Resources\Orders\Pages\ListOrders;
 use App\Filament\Admin\Resources\Products\Pages\ManageProducts;
 use App\Filament\Admin\Resources\Products\ProductResource;
+use App\Models\InvoiceReport;
+use App\Models\MaterialPurchase;
 use App\Models\Order;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Navigation\NavigationGroup;
@@ -141,5 +148,47 @@ class FilamentPanelsSmokeTest extends TestCase
         $schema->dehydrateState($dehydratedState);
 
         $this->assertSame($filledName, $dehydratedState['mountedActions'][0]['data']['name']);
+    }
+
+    public function test_invoice_report_and_material_purchase_create_forms_render_without_null_record_errors(): void
+    {
+        $invoiceReportSchema = InvoiceReportResource::form(
+            Schema::make(new CreateInvoiceReport)
+                ->model(InvoiceReport::class)
+                ->statePath('data')
+                ->operation('create'),
+        );
+        $invoiceReportSchema->fill();
+        $invoiceReportHtml = $invoiceReportSchema->toHtml();
+        $invoiceReportComponents = $invoiceReportSchema->getFlatComponents(withHidden: true);
+
+        $this->assertNotEmpty($invoiceReportHtml);
+        $this->assertArrayHasKey('entry_date_view', $invoiceReportComponents);
+        $this->assertInstanceOf(TextEntry::class, $invoiceReportComponents['entry_date_view']);
+        $this->assertArrayHasKey('entry_date', $invoiceReportComponents);
+        $this->assertInstanceOf(DatePicker::class, $invoiceReportComponents['entry_date']);
+        $this->assertArrayHasKey('start_date_view', $invoiceReportComponents);
+        $this->assertInstanceOf(TextEntry::class, $invoiceReportComponents['start_date_view']);
+        $this->assertArrayHasKey('start_date', $invoiceReportComponents);
+        $this->assertInstanceOf(DatePicker::class, $invoiceReportComponents['start_date']);
+        $this->assertArrayHasKey('end_date_view', $invoiceReportComponents);
+        $this->assertInstanceOf(TextEntry::class, $invoiceReportComponents['end_date_view']);
+        $this->assertArrayHasKey('end_date', $invoiceReportComponents);
+        $this->assertInstanceOf(DatePicker::class, $invoiceReportComponents['end_date']);
+
+        $materialPurchaseSchema = MaterialPurchaseResource::form(
+            Schema::make(new CreateMaterialPurchase)
+                ->model(MaterialPurchase::class)
+                ->statePath('data')
+                ->operation('create'),
+        );
+        $materialPurchaseSchema->fill();
+        $materialPurchaseHtml = $materialPurchaseSchema->toHtml();
+        $materialPurchaseComponents = $materialPurchaseSchema->getFlatComponents(withHidden: true);
+
+        $this->assertNotEmpty($materialPurchaseHtml);
+        $this->assertArrayHasKey('material_supplier_view', $materialPurchaseComponents);
+        $this->assertInstanceOf(TextEntry::class, $materialPurchaseComponents['material_supplier_view']);
+        $this->assertArrayHasKey('material_supplier_id', $materialPurchaseComponents);
     }
 }
